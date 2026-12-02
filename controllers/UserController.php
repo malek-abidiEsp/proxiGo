@@ -166,6 +166,134 @@ class UserController
 
         return $row ? UserModel::fromArray($row) : null;
     }
+    public function toggleBan(int $id, array $post): array
+{
+    if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+        return ["Invalid security token. Please try again."];
+    }
+
+    if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
+        return ["You cannot block your own account."];
+    }
+
+    $user = $this->findById($id);
+
+    if (!$user) {
+        return ["User not found."];
+    }
+
+    if ($user->getRoleId() === 1) {
+        return ["You cannot block an administrator account."];
+    }
+
+    $newStatus = $user->isBanned() ? 0 : 1;
+
+    $stmt = $this->db->prepare(
+        'UPDATE users SET is_banned = :is_banned WHERE id = :id'
+    );
+
+    $ok = $stmt->execute([
+        'is_banned' => $newStatus,
+        'id' => $id
+    ]);
+
+    return $ok ? [] : ["Unable to update user status."];
+}
+public function uploadProfilePicture(
+    int $id,
+    array $post,
+    array $file
+): array {
+    if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+        return ["Invalid security token. Please try again."];
+    }
+
+    $user = $this->findById($id);
+
+    if (!$user) {
+        return ["User not found."];
+    }
+
+    if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+        return ["Please select a valid image."];
+    }
+
+    if ($file['size'] > 2 * 1024 * 1024) {
+        return ["Image size must not exceed 2 MB."];
+    }
+
+    if (!is_uploaded_file($file['tmp_name'])) {
+        return ["Invalid uploaded file."];
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo->file($file['tmp_name']);
+
+    $allowedTypes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    if (!isset($allowedTypes[$mimeType])) {
+        return ["Only JPG, PNG and WEBP images are allowed."];
+    }
+
+    if (@getimagesize($file['tmp_name']) === false) {
+        return ["The uploaded file is not a valid image."];
+    }
+
+    $uploadDirectory = __DIR__ . '/../assets/uploads/profiles/';
+
+    if (
+        !is_dir($uploadDirectory) &&
+        !mkdir($uploadDirectory, 0755, true)
+    ) {
+        return ["Unable to create upload directory."];
+    }
+
+    $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+    $destination = $uploadDirectory . $filename;
+
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        return ["Unable to save the uploaded image."];
+    }
+
+    $relativePath = 'assets/uploads/profiles/' . $filename;
+
+    try {
+        $stmt = $this->db->prepare(
+            'UPDATE users SET profile_picture = :picture WHERE id = :id'
+        );
+
+        $stmt->execute([
+            'picture' => $relativePath,
+            'id' => $id
+        ]);
+    } catch (Throwable $e) {
+        if (is_file($destination)) {
+            unlink($destination);
+        }
+
+        return ["Unable to update profile picture."];
+    }
+
+    $oldPicture = $user->getProfilePicture();
+
+    if (
+        $oldPicture &&
+        str_starts_with($oldPicture, 'assets/uploads/profiles/') &&
+        basename($oldPicture) === $oldPicture
+    ) {
+        $oldFile = __DIR__ . '/../' . $oldPicture;
+
+        if (is_file($oldFile)) {
+            unlink($oldFile);
+        }
+    }
+
+    return [];
+}
 
     // ==============================================================
     // CHECK DUPLICATES

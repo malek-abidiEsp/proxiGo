@@ -1,6 +1,11 @@
 
 <?php
 ob_start();
+
+$profilePicture = $user->getProfilePicture();
+$pictureUrl = $profilePicture
+    ? htmlspecialchars($profilePicture, ENT_QUOTES, 'UTF-8')
+    : null;
 ?>
 
 <div class="container wide" style="max-width: 1000px; margin: 55px auto; padding: 40px;">
@@ -29,12 +34,57 @@ ob_start();
     <?php endif; ?>
 
     <?php if (!empty($errors)): ?>
-    <div class="alert alert-error" role="alert">
-        <?php foreach ($errors as $error): ?>
-            <div><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
-        <?php endforeach; ?>
+        <div class="alert alert-error" role="alert">
+            <?php foreach ($errors as $error): ?>
+                <div><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <div style="padding: 28px; margin-bottom: 25px; background: #0b0c17; border: 1px solid #202128; border-radius: 14px;">
+        <h2 style="font-size: 20px; margin-top: 0;">Profile Picture</h2>
+        <p style="color: #817e84;">Upload a picture to personalize your account.</p>
+
+        <div style="display: flex; align-items: center; gap: 25px; flex-wrap: wrap; margin-bottom: 22px;">
+            <?php if ($pictureUrl): ?>
+                <img
+                    src="<?= $pictureUrl ?>"
+                    alt="Profile picture"
+                    style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid #40e0d0;"
+                >
+            <?php else: ?>
+                <div style="width: 110px; height: 110px; border-radius: 50%; background: #292342; border: 3px solid #40e0d0; display: flex; align-items: center; justify-content: center; font-size: 38px; color: #40e0d0;">
+                    <?= strtoupper(substr($user->getUsername(), 0, 1)) ?>
+                </div>
+            <?php endif; ?>
+
+            <div>
+                <p style="color: #e5e5e5; font-weight: 600; margin-bottom: 7px;">
+                    <?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?>
+                </p>
+                <p style="color: #817e84; font-size: 13px; margin: 0;">
+                    JPG, PNG or WEBP · Maximum size: 2 MB
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" action="index.php?action=upload_profile_picture" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+            <label for="profile_picture">Choose a picture</label>
+            <input
+                type="file"
+                id="profile_picture"
+                name="profile_picture"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                required
+            >
+
+            <button type="submit" style="width: 100%; margin-top: 15px;">
+                Upload Picture
+            </button>
+        </form>
     </div>
-<?php endif; ?>
 
     <div style="padding: 28px; margin-bottom: 25px; background: #0b0c17; border: 1px solid #202128; border-radius: 14px;">
         <h2 style="font-size: 20px; margin-top: 0; margin-bottom: 22px;">Personal Information</h2>

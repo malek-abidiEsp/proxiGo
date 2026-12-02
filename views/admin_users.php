@@ -30,6 +30,10 @@ ob_start();
         <span class="summary-label">Your Account</span>
         <strong><?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?></strong>
     </div>
+    <div>
+        <span class="summary-label">Blocked Accounts</span>
+        <strong><?= count(array_filter($allUsers, fn($u) => $u->isBanned())) ?></strong>
+    </div>
 </div>
 
 <div class="card users-management-card">
@@ -48,12 +52,14 @@ ob_start();
                     <th>Username</th>
                     <th>Email</th>
                     <th>Role</th>
+                    <th>Status</th>
                     <th>Created At</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($allUsers as $u): ?>
+                <?php $roleName = $u->getRoleId() === 1 ? 'admin' : 'user'; ?>
                 <tr>
                     <td>#<?= $u->getId() ?></td>
                     <td class="user-name">
@@ -64,9 +70,13 @@ ob_start();
                     </td>
                     <td><?= htmlspecialchars($u->getEmail(), ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
-                        <?php $roleName = $u->getRoleId() === 1 ? 'admin' : 'user'; ?>
                         <span class="badge <?= $roleName === 'admin' ? 'badge-admin' : 'badge-user' ?>">
                             <?= htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge <?= $u->isBanned() ? 'status-blocked' : 'status-active' ?>">
+                            <?= $u->isBanned() ? 'Blocked' : 'Active' ?>
                         </span>
                     </td>
                     <td><?= htmlspecialchars($u->getCreatedAt(), ENT_QUOTES, 'UTF-8') ?></td>
@@ -75,7 +85,16 @@ ob_start();
                             Edit
                         </a>
 
-                        <?php if ($u->getId() !== $user->getId()): ?>
+                        <?php if ($u->getId() !== $user->getId() && $u->getRoleId() !== 1): ?>
+                            <form method="POST" action="index.php?action=admin_user_toggle_ban" class="inline"
+                                  data-confirm="<?= $u->isBanned() ? 'Unblock this user?' : 'Block this user?' ?>">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="id" value="<?= $u->getId() ?>">
+                                <button type="submit" class="btn btn-sm <?= $u->isBanned() ? 'btn-unblock' : 'btn-block' ?>">
+                                    <?= $u->isBanned() ? 'Unblock' : 'Block' ?>
+                                </button>
+                            </form>
+
                             <form method="POST" action="index.php?action=admin_user_delete" class="inline"
                                   data-confirm="Delete this user permanently?">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
@@ -180,7 +199,7 @@ ob_start();
 .users-table-wrapper table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 750px;
+    min-width: 850px;
 }
 
 .users-table-wrapper th {
@@ -219,6 +238,24 @@ ob_start();
     margin-left: 5px;
 }
 
+.status-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-active {
+    color: #40e0a0;
+    background: rgba(64, 224, 160, 0.12);
+}
+
+.status-blocked {
+    color: #ff7373;
+    background: rgba(255, 90, 90, 0.12);
+}
+
 .users-table-wrapper .actions {
     display: flex;
     align-items: center;
@@ -233,6 +270,18 @@ ob_start();
 .users-table-wrapper .btn-sm {
     padding: 7px 12px;
     font-size: 12px;
+}
+
+.btn-block {
+    background: rgba(255, 90, 90, 0.14) !important;
+    color: #ff7373 !important;
+    border: 1px solid rgba(255, 90, 90, 0.3) !important;
+}
+
+.btn-unblock {
+    background: rgba(64, 224, 160, 0.12) !important;
+    color: #40e0a0 !important;
+    border: 1px solid rgba(64, 224, 160, 0.3) !important;
 }
 
 @media (max-width: 650px) {

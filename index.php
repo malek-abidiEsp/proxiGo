@@ -279,6 +279,30 @@ switch ($action) {
 
             require __DIR__ . '/views/profile.php';
             break;
+                case 'upload_profile_picture':
+            AuthController::requireAuth();
+
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                header('Location: index.php?action=profile');
+                exit;
+            }
+
+            $userId = (int) $_SESSION['user_id'];
+
+            $errors = $userController->uploadProfilePicture(
+                $userId,
+                $_POST,
+                $_FILES['profile_picture'] ?? []
+            );
+
+            if (empty($errors)) {
+                setFlash('success', 'Profile picture updated successfully.');
+            } else {
+                setFlash('error', implode(' ', $errors));
+            }
+
+            header('Location: index.php?action=profile');
+            exit;    
 
         case 'change_password':
                 AuthController::requireAuth();
@@ -320,6 +344,25 @@ switch ($action) {
         header('Location: index.php?action=admin_users');
         exit;
 
+    case 'admin_user_toggle_ban':
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        $userId = (int) ($_POST['id'] ?? 0);
+        $errors = $userController->toggleBan($userId, $_POST);
+
+        if (empty($errors)) {
+            setFlash('success', 'User status updated successfully.');
+        } else {
+            setFlash('error', $errors[0]);
+        }
+
+        header('Location: index.php?action=admin_users');
+        exit;
 
     default:
         http_response_code(404);

@@ -17,13 +17,48 @@ class AuthController
         return !empty($_SESSION['user_id']);
     }
 
-    public static function requireAuth(): void
-    {
-        if (!self::isAuthenticated()) {
-            header('Location: index.php?action=login');
-            exit;
-        }
+   public static function requireAuth(): void
+{
+    if (!self::isAuthenticated()) {
+        header('Location: index.php?action=login');
+        exit;
     }
+
+    $db = Database::getConnexion();
+
+    $stmt = $db->prepare(
+        'SELECT is_banned FROM users WHERE id = :id LIMIT 1'
+    );
+
+    $stmt->execute([
+        'id' => (int) $_SESSION['user_id']
+    ]);
+
+    $user = $stmt->fetch();
+
+    if (!$user || (bool) $user['is_banned']) {
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'],
+                $params['domain'],
+                $params['secure'],
+                $params['httponly']
+            );
+        }
+
+        session_destroy();
+
+        header('Location: index.php?action=login');
+        exit;
+    }
+}
 
     public static function hasRole(string $role): bool
     {
@@ -194,9 +229,12 @@ public static function requireRole(string $role): void
         $user = $this->findByEmail($email);
 
         if (!$user || !password_verify($password, $user->getPassword())) {
-            return ["Incorrect email or password."];
-        }
+    return ["Incorrect email or password."];
+}
 
+if ($user->isBanned()) {
+    return ["Your account has been blocked. Please contact the administrator."];
+}
         session_regenerate_id(true);
 
         $_SESSION['user_id'] = $user->getId();
