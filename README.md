@@ -9,8 +9,8 @@ ProxiGo est une plateforme organisée autour de six modules fonctionnels : gesti
 | N° | Module | Membres responsables |
 |---|---|---|
 | 1 | Gestion des comptes | Malek Abidi |
-| 2 | Commerçants et produits | À définir |
-| 3 | Commandes et paiement | Chayma Ben Abdallah, Ayoub Nouassia |
+| 2 | Commerçants et produits | Chayma Ben Abdallah |
+| 3 | Commandes et paiement |  Ayoub Nouassia |
 | 4 | Livraison et retrait | Mohamed Yassine Ouerchfani |
 | 5 | Avis et fidélité | Salim Bouallegue |
 | 6 | Partenariat et contrat | Mohamed Ali Chraiet |
