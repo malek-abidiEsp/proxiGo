@@ -29,12 +29,12 @@ ob_start();
     <?php endif; ?>
 
     <?php if (!empty($errors)): ?>
-        <div class="alert alert-error">
-            <?php foreach ($errors as $error): ?>
-                <p><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <div class="alert alert-error" role="alert">
+        <?php foreach ($errors as $error): ?>
+            <div><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 
     <div style="padding: 28px; margin-bottom: 25px; background: #0b0c17; border: 1px solid #202128; border-radius: 14px;">
         <h2 style="font-size: 20px; margin-top: 0; margin-bottom: 22px;">Personal Information</h2>

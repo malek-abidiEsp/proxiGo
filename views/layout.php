@@ -1,4 +1,4 @@
-
+﻿
 <?php
 ?>
 <!DOCTYPE html>
@@ -9,6 +9,7 @@
     <title><?= htmlspecialchars($title ?? 'ProxiGo', ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="stylesheet" href="assets/CSS/automark.css">
     <link rel="stylesheet" href="assets/CSS/automark-theme.css">
+    <link rel="stylesheet" href="assets/CSS/proxigo-responsive.css">
     <style>
         body {
             min-height: 100vh;
@@ -137,21 +138,23 @@
         }
 
         .alert {
-            padding: 12px 15px;
-            margin-bottom: 18px;
-            border-radius: 8px;
-        }
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
 
-        .alert-error {
-            background: #351818;
-            color: #ff7777;
-        }
+.alert-error {
+    background: #351818;
+    color: #ff7777;
+    border: 1px solid #572525;
+}
 
-        .alert-success {
-            background: #153322;
-            color: #79d99b;
-        }
-
+.alert-success {
+    background: #153322;
+    color: #79d99b;
+    border: 1px solid #245638;
+}
         .switch-link {
             margin-top: 22px;
             text-align: center;
@@ -241,3 +244,4 @@
     <?= $content ?>
 </body>
 </html>
+

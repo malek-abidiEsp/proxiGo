@@ -31,16 +31,16 @@ class AuthController
             && ($_SESSION['role'] ?? null) === $role;
     }
 
-    public static function requireRole(string $role): void
-    {
-        self::requireAuth();
+public static function requireRole(string $role): void
+{
+    self::requireAuth();
 
-        if (($_SESSION['role'] ?? null) !== $role) {
-            http_response_code(403);
-            die('Access denied: you do not have the required permissions.');
-        }
+    if (($_SESSION['role'] ?? null) !== $role) {
+        http_response_code(403);
+        require __DIR__ . '/../views/errors/403.php';
+        exit;
     }
-
+}
     public function getCsrfToken(): string
     {
         if (empty($_SESSION['csrf_token'])) {

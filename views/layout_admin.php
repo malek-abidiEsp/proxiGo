@@ -1,4 +1,4 @@
-
+﻿
 <?php
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -10,6 +10,7 @@ $activePage = $activePage ?? 'dashboard';
 <title><?= htmlspecialchars($title ?? 'Admin Panel - ProxiGo', ENT_QUOTES, 'UTF-8') ?></title>
 <link rel="stylesheet" href="assets/CSS/automark.css">
 <link rel="stylesheet" href="assets/CSS/automark-theme.css">
+    <link rel="stylesheet" href="assets/CSS/proxigo-responsive.css">
 <style>
 :root {
     --sidebar-bg: #0b0c17;
@@ -464,3 +465,4 @@ form.inline {
 </div>
 </body>
 </html>
+
