@@ -234,8 +234,7 @@ Projet réalisé en équipe dans le cadre du module Technologies Web 2A à ESPRI
 | Membre | Module |
 |---|---|
 | Malek Abidi | Gestion des comptes |
-| À définir | Commerçants et produits |
-| Chayma Ben Abdallah | Commandes et paiement |
+|  Chayma Ben Abdallah| Commerçants et produits |
 | Ayoub Nouassia | Commandes et paiement |
 | Mohamed Yassine Ouerchfani | Livraison et retrait |
 | Salim Bouallegue | Avis et fidélité |
