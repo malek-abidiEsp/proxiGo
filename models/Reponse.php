@@ -5,7 +5,7 @@ class Reponse {
     private PDO $db;
 
     public function __construct() {
-        $this->db = Database::getConnection();
+        $this->db = Database::getConnexion();
     }
 
     public function create(int $idReclamation, string $message): bool {

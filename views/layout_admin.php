@@ -427,23 +427,22 @@ form.inline {
         </div>
 
         <nav>
-            <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
-    <span class="icon">&#128101;</span> Users
-</a>
+    <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
+        <span class="icon">&#128101;</span> Users
+    </a>
 
-<a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
-    <span class="icon">&#9881;</span> Roles
-</a>
-            </a>
+    <a href="index.php?action=admin_reclamations" class="<?= $activePage === 'reclamations' ? 'active' : '' ?>">
+        <span class="icon">&#9993;</span> Complaints
+    </a>
 
-            <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
-                <span class="icon">&#128101;</span> Users
-            </a>
+    <a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
+        <span class="icon">&#9881;</span> Roles
+    </a>
 
-            <a href="index.php?action=dashboard">
-                <span class="icon">&#8617;</span> Back to frontoffice
-            </a>
-        </nav>
+    <a href="index.php?action=dashboard">
+        <span class="icon">&#8617;</span> Back to frontoffice
+    </a>
+</nav>
 
         <div class="sidebar-footer">
             <div class="who"><?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?></div>

@@ -1,11 +1,11 @@
 <?php
-require_once __DIR__ . '/../config/Database.php';
+require_once __DIR__ . '/../config/database.php';
 
 class Reclamation {
     private PDO $db;
 
     public function __construct() {
-        $this->db = Database::getConnection();
+        $this->db = Database::getConnexion();
     }
 
     public function create(int $idUser, string $sujet, string $description, string $type): bool {
