@@ -1,5 +1,34 @@
 <?php
 declare(strict_types=1);
+    
+if (isset($_GET['controller'])) {
+    $controllerName = $_GET['controller'];
+    $action         = $_GET['action'] ?? 'index';
+
+    $controllers = [
+        'front'    => 'FrontController',
+        'produit'  => 'ProduitController',
+        'boutique' => 'BoutiqueController',
+    ];
+
+    if (!isset($controllers[$controllerName])) {
+        die('Controller introuvable');
+    }
+
+    $class = $controllers[$controllerName];
+    require_once __DIR__ . '/controllers/' . $class . '.php';
+
+    $controller = new $class();
+
+    if (!method_exists($controller, $action)) {
+        die('Action introuvable');
+    }
+
+    $controller->$action();
+    exit;
+}
+
+
 
 ini_set('session.use_strict_mode', '1');
 ini_set('session.cookie_httponly', '1');
@@ -367,7 +396,6 @@ switch ($action) {
         header('Location: index.php?action=admin_users');
         exit;
 
-    // ================= RÉCLAMATIONS : FRONT =================
     case 'reclamations':
         AuthController::requireAuth();
 
@@ -461,12 +489,12 @@ switch ($action) {
         header('Location: index.php?action=reclamations');
         exit;
 
-    // ================= RÉCLAMATIONS : BACK (admin) =================
+
     case 'admin_reclamations':
         AuthController::requireRole('admin');
 
         $user = $authController->findById((int) $_SESSION['user_id']);
-        $rows = $reclamationController->listAll(); // jointure reclamation + reponse
+        $rows = $reclamationController->listAll()
         $flash = popFlash();
         $csrfToken = $authController->getCsrfToken();
 
@@ -528,3 +556,4 @@ switch ($action) {
         echo '404 - Page not found';
         break;
 }
+
