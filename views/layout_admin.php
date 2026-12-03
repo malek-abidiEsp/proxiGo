@@ -8,9 +8,11 @@ $activePage = $activePage ?? 'dashboard';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= htmlspecialchars($title ?? 'Admin Panel - ProxiGo', ENT_QUOTES, 'UTF-8') ?></title>
+
 <link rel="stylesheet" href="assets/CSS/automark.css">
 <link rel="stylesheet" href="assets/CSS/automark-theme.css">
-    <link rel="stylesheet" href="assets/CSS/proxigo-responsive.css">
+<link rel="stylesheet" href="assets/CSS/proxigo-responsive.css">
+
 <style>
 :root {
     --sidebar-bg: #0b0c17;
@@ -418,41 +420,61 @@ form.inline {
 }
 </style>
 </head>
+
 <body>
 <div class="admin-wrapper">
+
     <aside class="sidebar">
+
         <div class="brand">
             <img src="assets/images/ProxiGo.png" alt="ProxiGo Logo">
             <span>ADMIN</span>
         </div>
 
         <nav>
-            <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
-    <span class="icon">&#128101;</span> Users
-</a>
 
-<a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
-    <span class="icon">&#9881;</span> Roles
-</a>
+            <a href="index.php?action=admin_users"
+               class="<?= $activePage === 'users' ? 'active' : '' ?>">
+                <span class="icon">&#128101;</span> Users
             </a>
 
-            <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
-                <span class="icon">&#128101;</span> Users
+            <a href="Role.php"
+               class="<?= $activePage === 'roles' ? 'active' : '' ?>">
+                <span class="icon">&#9881;</span> Roles
+            </a>
+
+            <a href="Livreur.php"
+               class="<?= $activePage === 'livreurs' ? 'active' : '' ?>">
+                <span class="icon">&#128666;</span> Delivery Persons
+            </a>
+
+            <a href="PointRetrait.php"
+               class="<?= $activePage === 'point_retrait' ? 'active' : '' ?>">
+                <span class="icon">&#128205;</span> Pickup Points
             </a>
 
             <a href="index.php?action=dashboard">
                 <span class="icon">&#8617;</span> Back to frontoffice
             </a>
+
         </nav>
 
         <div class="sidebar-footer">
-            <div class="who"><?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="who">
+                <?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?>
+            </div>
+
             <div class="role-tag">Administrator</div>
-            <a class="logout" href="index.php?action=logout">Log out</a>
+
+            <a class="logout" href="index.php?action=logout">
+                Log out
+            </a>
         </div>
+
     </aside>
 
     <div class="main">
+
         <div class="topbar">
             <h1><?= htmlspecialchars($title ?? 'Admin Panel', ENT_QUOTES, 'UTF-8') ?></h1>
             <span class="env-tag">BACKOFFICE</span>
@@ -461,8 +483,9 @@ form.inline {
         <div class="content">
             <?= $content ?>
         </div>
+
     </div>
+
 </div>
 </body>
 </html>
-
