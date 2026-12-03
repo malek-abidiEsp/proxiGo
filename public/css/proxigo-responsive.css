@@ -1,0 +1,955 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+.container {
+    width: min(92%, 720px);
+    margin: 35px auto;
+    padding: clamp(20px, 4vw, 35px);
+}
+
+.container.wide {
+    width: min(94%, 1200px);
+    max-width: 1200px;
+}
+
+.container form {
+    width: 100%;
+}
+
+.container input,
+.container select,
+.container textarea {
+    width: 100%;
+    min-width: 0;
+}
+
+.topnav {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 4%;
+}
+
+.topnav .links {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-wrapper {
+    width: 100%;
+    min-height: 100vh;
+}
+
+.sidebar {
+    flex-shrink: 0;
+}
+
+.main {
+    min-width: 0;
+    width: 100%;
+}
+
+.content {
+    width: 100%;
+    min-width: 0;
+    padding: clamp(16px, 3vw, 30px);
+}
+
+.stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 16px;
+}
+
+.card,
+.stat-card,
+.form-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.card {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    max-width: 100%;
+}
+
+.form-card input,
+.form-card select,
+.form-card textarea {
+    width: 100%;
+    min-width: 0;
+}
+
+.actions,
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        position: relative;
+    }
+
+    .sidebar nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .sidebar nav a {
+        flex: 1 1 140px;
+    }
+
+    .sidebar-footer {
+        margin-top: 15px;
+    }
+
+    .main {
+        width: 100%;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+
+
+
+    .topnav .links {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .container {
+        width: 94%;
+        margin: 20px auto;
+        padding: 20px;
+    }
+
+    .container.wide {
+        width: 96%;
+    }
+
+    .container h1 {
+        font-size: 1.5rem;
+    }
+
+    .content {
+        padding: 14px;
+    }
+
+    .topbar {
+        padding: 15px;
+    }
+
+    .topbar h1 {
+        font-size: 1.35rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card,
+    .form-card {
+        padding: 16px;
+    }
+
+    .actions,
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions button,
+    .actions a,
+    .form-actions button,
+    .form-actions a {
+        width: 100%;
+        text-align: center;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+
+
+
+.error-message {
+    display: block;
+    color: #ff7777;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+input:has(+ .error-message) {
+    border-color: #ff7777;
+}
+
+.error-message + input {
+    margin-top: 0;
+}
+
+/* Products table - Automark style */
+.card {
+    background: var(--color-light);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--color-text);
+    background: var(--color-light);
+}
+
+thead {
+    background: var(--color-body);
+}
+
+th {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+td {
+    padding: 14px 15px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+}
+
+tbody tr:hover {
+    background: var(--color-body);
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Green text for products table */
+table,
+table th,
+table td {
+    color: #1FD8A4 !important;
+}
+
+/* Green text when selecting or entering data */
+input,
+select,
+textarea {
+    color: #1FD8A4 !important;
+    -webkit-text-fill-color: #1FD8A4 !important;
+    caret-color: #1FD8A4;
+}
+
+/* Placeholder text */
+input::placeholder,
+textarea::placeholder {
+    color:#1FD8A4 !important;
+    opacity: 0.8;
+}
+
+/* Selected option */
+select option {
+    color:#1FD8A4;
+    background: #0B0C17;
+}
+/* Fix Ma Boutique header */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Keep action buttons together */
+.actions,
+.form-actions {
+    flex-direction: row;
+    align-items: center;
+}
+
+.actions a,
+.form-actions a {
+    width: auto;
+}
+/* Ma Boutique - fixed screen layout */
+body.store-page {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+body.store-page header {
+    flex-shrink: 0;
+    padding: 12px 4%;
+}
+
+body.store-page .container {
+    width: 96%;
+    max-width: 1200px;
+    margin: 8px auto;
+    padding: 12px;
+}
+
+body.store-page .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+body.store-page .card {
+    overflow: hidden;
+    padding: 15px;
+}
+
+body.store-page .card a.btn {
+    display: inline;
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 400;
+    padding: 0;
+    text-decoration: underline;
+    box-shadow: none;
+}
+/* Grands boutons Enregistrer et Annuler */
+form#produitForm button.btn,
+form#produitForm a.btn {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    padding: 20px 45px !important;
+    min-width: 210px !important;
+    min-height: 65px !important;
+    text-align: center;
+    border-radius: 10px;
+}
+
+form#produitForm button.btn {
+    margin-right: 15px;
+}
+/* Bouton Ajouter un produit */
+.actions > a.btn-primary {
+    display: inline-flex !important;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    padding: 20px 45px !important;
+    min-width: 250px !important;
+    min-height: 65px !important;
+    text-align: center;
+    border-radius: 10px;
+}
+/* Dark background for input fields */
+input,
+textarea,
+select {
+    background-color: #0B0C17 !important;
+    color: #1FD8A4 !important;
+    -webkit-text-fill-color:#1FD8A4!important;
+    border: 1px solid #202128 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color:#1FD8A4 !important;
+    opacity: 0.7;
+}
+
+select option {
+    background-color: #0B0C17;
+    color: #1FD8A4;
+}
+/* Agrandir le formulaire boutique */
+#boutiqueForm label {
+    font-size: 19px !important;
+    font-weight: 700 !important;
+}
+
+#boutiqueForm input,
+#boutiqueForm textarea {
+    font-size: 18px !important;
+    padding: 14px !important;
+    min-height: 48px;
+}
+
+#boutiqueForm button.btn,
+#boutiqueForm a.btn {
+    font-size: 24px !important;
+    font-weight: 800 !important;
+    padding: 20px 45px !important;
+    min-width: 210px !important;
+    min-height: 65px !important;
+}
+
+#boutiqueForm button.btn {
+    margin-right: 15px;
+}
+/* Titre Ajouter une boutique */
+body:has(#boutiqueForm) h2 {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    margin-bottom: 25px !important;
+}
+h2.page-title {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    margin-bottom: 20px !important;
+}
+/* Optimisation écran PC 1366x768 */
+
+    .section,
+    .section-container {
+        margin-top: 8px !important;
+        margin-bottom: 8px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    h1, h2, h3 {
+        margin-top: 5px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .card {
+        padding: 10px !important;
+    }
+
+    table th,
+    table td {
+        padding: 7px 9px !important;
+        font-size: 14px !important;
+    }
+
+/* Liste des boutiques - écran 1366x768 */
+@media (min-width: 1200px) and (max-height: 800px) {
+
+    .page-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .page-heading h2 {
+        font-size: 28px !important;
+        margin: 0 !important;
+    }
+
+    .page-heading .btn {
+        font-size: 18px !important;
+        padding: 12px 22px !important;
+    }
+
+    body:has(.page-heading) table {
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    body:has(.page-heading) table th,
+    body:has(.page-heading) table td {
+        padding: 12px 15px !important;
+        font-size: 15px !important;
+    }
+
+    body:has(.page-heading) table .btn {
+        font-size: 14px !important;
+        padding: 8px 12px !important;
+    }
+}
+/* Bouton Ajouter - couleur vert foncé */
+a.btn-primary,
+a.btn-add {
+    background: #006B50 !important;
+    border-color: #006B50 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+}
+
+a.btn-primary:hover,
+a.btn-add:hover {
+    background: #004D3A !important;
+    border-color: #004D3A !important;
+}
+@media (min-width: 1200px) and (max-height: 800px) {
+    .container.wide {
+        margin-top: 5px !important;
+        margin-bottom: 5px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    .card {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    h2 {
+        margin-top: 4px !important;
+        margin-bottom: 8px !important;
+    }
+
+    table th,
+    table td {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+}
+/* Réduction supplémentaire des espaces - PC */
+@media (min-width: 1200px) and (max-height: 800px) {
+
+    .admin-nav {
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+        margin-bottom: 5px !important;
+    }
+
+    .container,
+    .container.wide {
+        margin-top: 3px !important;
+        margin-bottom: 3px !important;
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+    }
+
+    .section,
+    .section-container {
+        margin-top: 3px !important;
+        margin-bottom: 3px !important;
+        padding-top: 3px !important;
+        padding-bottom: 3px !important;
+    }
+
+    h1, h2, h3 {
+        margin-top: 3px !important;
+        margin-bottom: 5px !important;
+    }
+
+    .card {
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+    }
+
+    table th,
+    table td {
+        padding-top: 5px !important;
+        padding-bottom: 5px !important;
+    }
+
+    form label {
+        margin-bottom: 3px !important;
+    }
+
+    form input,
+    form select,
+    form textarea {
+        margin-bottom: 5px !important;
+    }
+}
+/* Ma Boutique - écran 1366x768 */
+@media (min-width: 1200px) and (max-height: 800px) {
+
+    body:has(.grid) header {
+        padding: 10px 4% !important;
+    }
+
+    body:has(.grid) .container {
+        margin-top: 10px !important;
+        margin-bottom: 5px !important;
+        padding: 12px !important;
+    }
+
+    body:has(.grid) .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 15px !important;
+    }
+
+    body:has(.grid) .card {
+        padding: 12px !important;
+    }
+
+    body:has(.grid) .card h3 {
+        font-size: 19px !important;
+        margin: 5px 0 !important;
+    }
+
+    body:has(.grid) .card p,
+    body:has(.grid) .card .shop,
+    body:has(.grid) .card .price {
+        margin: 5px 0 !important;
+    }
+}
+/* Ajouter une boutique - compact form */
+@media (min-width: 1200px) and (max-height: 800px) {
+
+    body:has(#boutiqueForm) .container {
+        margin-top: 5px !important;
+        margin-bottom: 5px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    body:has(#boutiqueForm) h2 {
+        margin-top: 3px !important;
+        margin-bottom: 8px !important;
+        font-size: 27px !important;
+    }
+
+    #boutiqueForm label {
+        display: block;
+        margin-top: 5px !important;
+        margin-bottom: 2px !important;
+        font-size: 16px !important;
+    }
+
+    #boutiqueForm input {
+        height: 38px !important;
+        margin-bottom: 2px !important;
+        padding: 8px 12px !important;
+        font-size: 16px !important;
+    }
+
+    #boutiqueForm textarea {
+        height: 55px !important;
+        margin-bottom: 2px !important;
+        padding: 8px 12px !important;
+        font-size: 16px !important;
+    }
+
+    #boutiqueForm .error {
+        min-height: 10px !important;
+        font-size: 11px !important;
+    }
+}
+/* Ma Boutique - Voir détails */
+body:has(.grid) .card a.btn {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #1FD8A4 !important;
+    -webkit-text-fill-color: #1FD8A4 !important;
+}
+
+/* Ma Boutique - Disponibilité */
+body:has(.grid) .card .badge.ok {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: #1FD8A4 !important;
+    -webkit-text-fill-color:#1FD8A4 !important;
+    background: #123B32 !important;
+    padding: 6px 12px !important;
+    border: 1px solid #1FD8A4 !important;
+    border-radius: 6px;
+}
+/* Bouton Retour - Ma Boutique */
+body:has(.grid) .card a.btn[href="index.php"] {
+    font-size: 17px !important;
+    font-weight: 700 !important;
+    color: #1FD8A4 !important;
+    -webkit-text-fill-color:  #1FD8A4!important;
+    padding: 8px 16px !important;
+}
+/* Bouton Retour - détails produit */
+body:has(.card) a.btn[href="index.php"] {
+    display: inline-block !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #1FD8A4!important;
+    -webkit-text-fill-color: #1FD8A4 !important;
+    background: #123B32 !important;
+    border: 1px solid #1FD8A4 !important;
+    border-radius: 7px !important;
+    padding: 10px 22px !important;
+    text-decoration: none !important;
+}
+/* Ajouter un produit - réduction du scroll */
+@media (min-width:1200px) and (max-height:800px) {
+
+    body:has(#produitForm) .container {
+        margin-top: 3px !important;
+        margin-bottom: 3px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+
+    body:has(#produitForm) h2 {
+        margin-top: 3px !important;
+        margin-bottom: 6px !important;
+    }
+
+    #produitForm label {
+        margin-top: 3px !important;
+        margin-bottom: 2px !important;
+    }
+
+    #produitForm input,
+    #produitForm select {
+        height: 34px !important;
+        padding: 5px 10px !important;
+        margin-bottom: 2px !important;
+    }
+
+    #produitForm textarea {
+        height: 48px !important;
+        min-height: 48px !important;
+        padding: 5px 10px !important;
+        margin-bottom: 2px !important;
+    }
+
+    #produitForm .error {
+        min-height: 8px !important;
+        font-size: 11px !important;
+    }
+
+    #produitForm button.btn,
+    #produitForm a.btn {
+        min-height: 50px !important;
+        padding: 10px 30px !important;
+        font-size: 20px !important;
+    }
+}
+@media (min-width:1200px) and (max-height:800px) {
+    body:has(#produitForm) .container {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    body:has(#produitForm) h2 {
+        margin-bottom: 2px !important;
+    }
+
+    #produitForm label {
+        margin-top: 1px !important;
+        margin-bottom: 0 !important;
+        line-height: 1.2 !important;
+    }
+
+    #produitForm input,
+    #produitForm select {
+        height: 30px !important;
+        margin-bottom: 0 !important;
+        padding: 3px 8px !important;
+    }
+
+    #produitForm textarea {
+        height: 38px !important;
+        min-height: 38px !important;
+        margin-bottom: 0 !important;
+        padding: 3px 8px !important;
+    }
+
+    #produitForm .error {
+        min-height: 0 !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+    }
+
+    #produitForm br {
+        line-height: 1 !important;
+    }
+}
+@media (min-width:1200px) and (max-height:800px) {
+    body:has(#produitForm) .container {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    body:has(#produitForm) h2 {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    #produitForm label {
+        line-height: 1 !important;
+    }
+
+    #produitForm button.btn,
+    #produitForm a.btn {
+        min-height: 42px !important;
+        padding: 7px 24px !important;
+    }
+}
+@media (min-width:1200px) and (max-height:800px) {
+    body:has(#produitForm) .admin-nav {
+        padding-top: 2px !important;
+        padding-bottom: 2px !important;
+        margin-bottom: 0 !important;
+    }
+
+    body:has(#produitForm) .container {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    #produitForm button.btn,
+    #produitForm a.btn {
+        min-height: 38px !important;
+        padding: 5px 20px !important;
+    }
+}
+@media (min-width:1200px) and (max-height:800px) {
+    html:has(#produitForm),
+    body:has(#produitForm) {
+        overflow-y: hidden !important;
+        scrollbar-width: none !important;
+    }
+
+    html:has(#produitForm)::-webkit-scrollbar,
+    body:has(#produitForm)::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+    }
+}
+/* Titres du tableau Boutiques */
+body:has(.page-heading) table th {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+    background: #151625 !important;
+    padding: 14px 15px !important;
+    border-bottom: 2px solid #1FD8A4  !important;
+}
+
+/* Données du tableau */
+body:has(.page-heading) table td {
+    font-size: 15px !important;
+    font-weight: 400 !important;
+}
+/* Titres du tableau Produits */
+body:has(table) table th {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px;
+    background: #151625 !important;
+    padding: 14px 15px !important;
+    border-bottom: 2px solid#1FD8A4 !important;
+}
+
+body:has(table) table td {
+    font-size: 15px !important;
+    font-weight: 400 !important;
+}
+/* Test couleur verte des titres */
+body:has(table) table th {
+    border-bottom: 3px solid #1FD8A4  !important;
+}
+
+body:has(.page-heading) .page-heading .btn,
+.admin-nav a {
+    border-color: #1FD8A4  !important;
+}
+body:has(table) table th {
+    border-bottom: 3px solid #65F5C9 !important;
+}
+/* Nouveau vert global ProxiGo */
+:root {
+    --color-primary: #1FD8A4 ;
+    --color-primary-light: #65F5C9;
+}
+
+.admin-nav a,
+.admin-nav a:hover {
+    border-color: #1FD8A4  !important;
+}
+
+table th {
+    border-bottom-color: #1FD8A4  !important;
+}
+/* GLOBAL GREEN COLOR - PROXIGO */
+:root {
+    --proxigo-green: #1FD8A4 ;
+}
+
+body * {
+    scrollbar-color: var(--proxigo-green) auto;
+}
+
+.admin-nav a,
+table th,
+button,
+.btn,
+.badge.ok {
+    border-color: var(--proxigo-green) !important;
+}
+
+.admin-nav a,
+table th,
+button,
+.btn,
+.badge.ok,
+a {
+    accent-color: var(--proxigo-green);
+}
+@media (min-width: 1200px) and (max-height: 800px) {
+    html:has(#produitForm),
+    body:has(#produitForm) {
+        overflow-y: auto !important;
+    }
+
+    #produitForm button,
+    #produitForm a.btn {
+        display: inline-flex !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+}
