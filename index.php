@@ -490,16 +490,16 @@ switch ($action) {
         exit;
 
 
-    case 'admin_reclamations':
-        AuthController::requireRole('admin');
-
-        $user = $authController->findById((int) $_SESSION['user_id']);
-        $rows = $reclamationController->listAll()
-        $flash = popFlash();
-        $csrfToken = $authController->getCsrfToken();
-
-        require __DIR__ . '/views/admin_reclamations.php';
-        break;
+        case 'admin_reclamations':
+            AuthController::requireRole('admin');
+    
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            $rows = $reclamationController->listAll(); // jointure reclamation + reponse
+            $flash = popFlash();
+            $csrfToken = $authController->getCsrfToken();
+    
+            require __DIR__ . '/views/admin_reclamations.php';
+            break;
 
     case 'admin_reclamation_answer':
         AuthController::requireRole('admin');
