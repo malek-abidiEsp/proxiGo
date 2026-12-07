@@ -1,4 +1,3 @@
-
 <?php
 
 ob_start();
@@ -281,7 +280,9 @@ $formAction = $isEdit
 
         <div class="alert alert-error" role="alert">
 
-            <strong>Please correct the following errors:</strong>
+            <strong>
+                Please correct the following errors:
+            </strong>
 
             <ul>
 
@@ -476,146 +477,9 @@ $formAction = $isEdit
 
 </div>
 
-<!-- JAVASCRIPT VALIDATION -->
+<!-- EXTERNAL JAVASCRIPT VALIDATION -->
 
-<script>
-
-const form = document.getElementById("partnerForm");
-
-// Use custom validation when JavaScript is available
-form.noValidate = true;
-
-form.addEventListener("submit", function(event) {
-
-    let valid = true;
-
-    let name = document.getElementById("name");
-    let email = document.getElementById("email");
-    let phone = document.getElementById("phone");
-    let address = document.getElementById("address");
-    let status = document.getElementById("status");
-
-    // Reset previous errors
-
-    let fields = [name, email, phone, address, status];
-
-    fields.forEach(function(field) {
-        field.classList.remove("invalid");
-        field.removeAttribute("aria-invalid");
-
-        document.getElementById(
-            field.id + "Error"
-        ).textContent = "";
-    });
-
-    function showError(field, message) {
-
-        document.getElementById(
-            field.id + "Error"
-        ).textContent = message;
-
-        field.classList.add("invalid");
-        field.setAttribute("aria-invalid", "true");
-
-        valid = false;
-    }
-
-    // Partner name
-
-    if (name.value.trim().length < 2 ||
-        name.value.trim().length > 100) {
-
-        showError(
-            name,
-            "Partner name must be between 2 and 100 characters."
-        );
-    }
-
-    // Email
-
-    if (email.value.trim() !== "" &&
-        (!email.validity.valid ||
-         email.value.trim().length > 150)) {
-
-        showError(
-            email,
-            "Please enter a valid email address."
-        );
-    }
-
-    // Phone number
-
-    let phonePattern = /^\+?[0-9 ()-]+$/;
-
-    let phoneDigits = phone.value.replace(/\D/g, "");
-
-    if (phone.value.trim() !== "" &&
-        (!phonePattern.test(phone.value.trim()) ||
-         phoneDigits.length < 8 ||
-         phoneDigits.length > 15 ||
-         phone.value.trim().length > 30)) {
-
-        showError(
-            phone,
-            "Please enter a valid phone number."
-        );
-    }
-
-    // Address
-
-    if (address.value.trim().length > 255) {
-
-        showError(
-            address,
-            "Address must not exceed 255 characters."
-        );
-    }
-
-    // Status
-
-    if (status.value !== "active" &&
-        status.value !== "inactive") {
-
-        showError(
-            status,
-            "Please select a valid status."
-        );
-    }
-
-    // Prevent submission if data is invalid
-
-    if (!valid) {
-
-        event.preventDefault();
-
-        let firstInvalid = form.querySelector(".invalid");
-
-        if (firstInvalid) {
-            firstInvalid.focus();
-        }
-    }
-
-});
-
-// Remove error when the user edits a field
-
-form.querySelectorAll("input:not([type='hidden']), select")
-    .forEach(function(field) {
-
-        field.addEventListener("input", function() {
-
-            field.classList.remove("invalid");
-            field.removeAttribute("aria-invalid");
-
-            document.getElementById(
-                field.id + "Error"
-            ).textContent = "";
-
-        });
-
-    });
-
-</script>
+<script src="assets/partner-validation.js" defer></script>
 
 <?php
 
