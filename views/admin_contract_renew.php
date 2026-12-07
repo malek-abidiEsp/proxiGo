@@ -37,21 +37,21 @@ $escape = static function ($value): string {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #20243a;
+    color: #40e0d0;
     border-radius: 14px;
     font-size: 30px;
 }
 
 .renew-heading h2 {
     font-size: 24px;
-    color: #111827;
+    color: #f5f7ff;
     margin: 0 0 6px;
 }
 
 .renew-heading p {
     font-size: 14px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 0;
 }
 
@@ -65,18 +65,18 @@ $escape = static function ($value): string {
 .renew-section {
     margin-bottom: 24px;
     padding-bottom: 16px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #292d40;
 }
 
 .renew-section h3 {
     font-size: 17px;
-    color: #111827;
+    color: #f5f7ff;
     margin: 0 0 6px;
 }
 
 .renew-section p {
     font-size: 13px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 0;
 }
 
@@ -87,9 +87,9 @@ $escape = static function ($value): string {
     align-items: center;
     gap: 14px;
     padding: 18px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    background: #111528;
+    border: 1px solid #292d40;
+    border-radius: 12px;
     margin-bottom: 26px;
 }
 
@@ -100,20 +100,20 @@ $escape = static function ($value): string {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #20243a;
+    color: #b5a3ff;
     border-radius: 10px;
     font-size: 22px;
 }
 
 .renew-summary .summary-label {
-    color: #6b7280;
+    color: #a5a0b5;
     font-size: 12px;
     margin-bottom: 5px;
 }
 
 .renew-summary .summary-title {
-    color: #111827;
+    color: #40e0d0;
     font-weight: 600;
     font-size: 16px;
     overflow-wrap: anywhere;
@@ -136,41 +136,42 @@ $escape = static function ($value): string {
 .renew-field label {
     font-size: 14px;
     font-weight: 600;
-    color: #374151;
+    color: #d8def5;
 }
 
 .renew-field input {
     width: 100%;
     min-height: 44px;
     padding: 11px 14px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    border: 1px solid #292d40;
+    border-radius: 10px;
     font-size: 14px;
     font-family: inherit;
-    background: #ffffff;
-    color: #111827;
+    background: #0b0f1e;
+    color: #f5f7ff;
+    color-scheme: dark;
     transition: border-color .15s, box-shadow .15s;
 }
 
 .renew-field input:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    border-color: #937aff;
+    box-shadow: 0 0 0 3px rgba(147,122,255,0.12);
 }
 
 .renew-field input[readonly] {
-    background: #f3f4f6;
-    color: #6b7280;
+    background: #20243a !important;
+    color: #a5a0b5 !important;
     cursor: default;
 }
 
 .required-mark {
-    color: #dc2626;
+    color: #ff7777;
 }
 
 .field-help {
     font-size: 12px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 0;
     line-height: 1.5;
 }
@@ -180,10 +181,10 @@ $escape = static function ($value): string {
 .renew-info {
     padding: 18px;
     margin-top: 26px;
-    background: #eef2ff;
-    border: 1px solid #e0e7ff;
+    background: #18142a;
+    border: 1px solid #41366b;
     border-radius: 10px;
-    color: #4f46e5;
+    color: #c9beff;
     font-size: 13px;
     line-height: 1.7;
 }
@@ -191,6 +192,7 @@ $escape = static function ($value): string {
 .renew-info h4 {
     margin: 0 0 8px;
     font-size: 14px;
+    color: #c9beff;
 }
 
 .renew-info ul {
@@ -213,6 +215,17 @@ $escape = static function ($value): string {
     margin: 5px 0;
 }
 
+.renew-field .error-message {
+    color: #ff7777;
+    font-size: 13px;
+    margin: 0;
+}
+
+.renew-field input.invalid {
+    border-color: #ff7777 !important;
+    box-shadow: 0 0 0 3px rgba(255,119,119,0.10);
+}
+
 /* Buttons */
 
 .renew-actions {
@@ -222,7 +235,7 @@ $escape = static function ($value): string {
     gap: 12px;
     margin-top: 26px;
     padding-top: 22px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #292d40;
 }
 
 .renew-actions .btn {
@@ -288,7 +301,7 @@ $escape = static function ($value): string {
 
     </div>
 
-    <!-- VALIDATION ERRORS -->
+    <!-- PHP VALIDATION ERRORS -->
 
     <?php if (!empty($errors)): ?>
 
@@ -338,8 +351,9 @@ $escape = static function ($value): string {
 
     <!-- RENEWAL FORM -->
 
-    <form method="POST"
-          action="index.php?action=admin_contract_renew&id=<?= (int) $renewContract->getId() ?>">
+    <form id="renewForm"
+          method="POST"
+          action="index.php?action=admin_contract_renew&amp;id=<?= (int) $renewContract->getId() ?>">
 
         <input type="hidden"
                name="csrf_token"
@@ -382,6 +396,7 @@ $escape = static function ($value): string {
                        id="new_end_date"
                        name="new_end_date"
                        value="<?= $escape($newEndDate) ?>"
+                       aria-describedby="newDateError"
                        required>
 
                 <p class="field-help">
@@ -390,6 +405,10 @@ $escape = static function ($value): string {
                     the current end date.
 
                 </p>
+
+                <span id="newDateError"
+                      class="error-message"
+                      aria-live="polite"></span>
 
             </div>
 
@@ -451,6 +470,95 @@ $escape = static function ($value): string {
     </form>
 
 </div>
+
+<!-- JAVASCRIPT VALIDATION -->
+
+<script>
+
+(function () {
+
+    const form = document.getElementById("renewForm");
+
+    const currentDate =
+        document.getElementById("current_end_date");
+
+    const newDate =
+        document.getElementById("new_end_date");
+
+    const error =
+        document.getElementById("newDateError");
+
+    const today = <?= json_encode(date('Y-m-d')) ?>;
+
+    form.noValidate = true;
+
+    form.addEventListener("submit", function (event) {
+
+        error.textContent = "";
+
+        newDate.classList.remove("invalid");
+
+        newDate.removeAttribute("aria-invalid");
+
+        let message = "";
+
+        // Required date
+
+        if (newDate.value === "") {
+
+            message = "Please select a new end date.";
+
+        }
+
+        // Date must be after current end date
+
+        else if (newDate.value <= currentDate.value) {
+
+            message =
+                "New end date must be after the current end date.";
+
+        }
+
+        // Date must be in the future
+
+        else if (newDate.value <= today) {
+
+            message =
+                "New end date must be in the future.";
+
+        }
+
+        // Prevent invalid submission
+
+        if (message !== "") {
+
+            event.preventDefault();
+
+            error.textContent = message;
+
+            newDate.classList.add("invalid");
+
+            newDate.setAttribute("aria-invalid", "true");
+
+            newDate.focus();
+
+        }
+
+    });
+
+    newDate.addEventListener("input", function () {
+
+        error.textContent = "";
+
+        newDate.classList.remove("invalid");
+
+        newDate.removeAttribute("aria-invalid");
+
+    });
+
+})();
+
+</script>
 
 <?php
 

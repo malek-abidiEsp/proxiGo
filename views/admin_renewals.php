@@ -52,12 +52,12 @@ $pendingContracts = array_merge(
 
 .renewals-heading h2 {
     font-size: 24px;
-    color: #111827;
+    color: #f5f7ff;
     margin: 0 0 8px;
 }
 
 .renewals-heading p {
-    color: #6b7280;
+    color: #a5a0b5;
     font-size: 14px;
     margin: 0;
 }
@@ -83,46 +83,46 @@ $pendingContracts = array_merge(
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #252044;
+    color: #b5a3ff;
     border-radius: 10px;
     font-size: 22px;
 }
 
 .renewals-icon.red {
-    background: #fee2e2;
-    color: #dc2626;
+    background: #351818;
+    color: #ff7777;
 }
 
 .renewals-icon.orange {
-    background: #fef3c7;
-    color: #d97706;
+    background: #362819;
+    color: #f3c96b;
 }
 
 .renewals-icon.green {
-    background: #dcfce7;
-    color: #16a34a;
+    background: #153322;
+    color: #79d99b;
 }
 
 .renewals-stats .value.red {
-    color: #dc2626;
+    color: #ff7777;
 }
 
 .renewals-stats .value.orange {
-    color: #d97706;
+    color: #f3c96b;
 }
 
 .renewals-stats .value.green {
-    color: #16a34a;
+    color: #79d99b;
 }
 
 .renewals-notice {
     padding: 16px;
     margin-bottom: 24px;
-    background: #eef2ff;
-    border: 1px solid #e0e7ff;
+    background: #18142a;
+    border: 1px solid #252044;
     border-radius: 10px;
-    color: #4f46e5;
+    color: #b5a3ff;
     font-size: 13px;
     line-height: 1.6;
 }
@@ -132,7 +132,7 @@ $pendingContracts = array_merge(
 }
 
 .renewals-description {
-    color: #6b7280;
+    color: #a5a0b5;
     font-size: 13px;
     margin-bottom: 22px;
 }
@@ -146,11 +146,11 @@ $pendingContracts = array_merge(
 }
 
 .renewals-table tbody tr:hover {
-    background: #f9fafb;
+    background: #151a31;
 }
 
 .renewals-contract-title {
-    color: #111827;
+    color: #f5f7ff;
     font-weight: 600;
 }
 
@@ -164,29 +164,29 @@ $pendingContracts = array_merge(
 }
 
 .renewals-badge.expired {
-    background: #fee2e2;
-    color: #dc2626;
+    background: #351818;
+    color: #ff7777;
 }
 
 .renewals-badge.expiring_soon {
-    background: #fef3c7;
-    color: #b45309;
+    background: #362819;
+    color: #f3c96b;
 }
 
 .renewals-badge.renewed {
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #252044;
+    color: #b5a3ff;
 }
 
 .renewals-empty {
     padding: 30px;
     text-align: center;
-    color: #6b7280;
+    color: #a5a0b5;
 }
 
 .renewals-empty-icon {
     font-size: 30px;
-    color: #16a34a;
+    color: #79d99b;
     margin-bottom: 10px;
 }
 
@@ -195,11 +195,11 @@ $pendingContracts = array_merge(
 }
 
 .renewals-days.red {
-    color: #dc2626;
+    color: #ff7777;
 }
 
 .renewals-days.orange {
-    color: #d97706;
+    color: #f3c96b;
 }
 
 @media (max-width: 1100px) {
@@ -218,6 +218,20 @@ $pendingContracts = array_merge(
 
 }
 
+
+/* Dark theme refinements */
+.renewals-table .renewals-contract-title { color: #40e0d0; }
+.renewals-table { min-width: 780px; border-collapse: collapse; }
+.renewals-table-wrapper { width: 100%; overflow-x: auto; }
+.renewals-table th { white-space: nowrap; }
+.renewals-table .btn-success { background: #153322; color: #79d99b; border: 1px solid #245638; white-space: nowrap; }
+.renewals-table .btn-success:hover { background: #245638; color: #b7f7ca; }
+.renewals-badge.expired { border: 1px solid #572525; }
+.renewals-badge.expiring_soon { border: 1px solid #594123; }
+.renewals-badge.renewed { border: 1px solid #41366b; }
+.renewals-notice { border-color: #41366b; color: #c9beff; }
+.renewals-stats .renewals-stat { padding-right: 65px; min-height: 125px; }
+.renewals-card .card-head { flex-wrap: wrap; }
 </style>
 
 <!-- PAGE HEADING -->
