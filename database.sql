@@ -36,6 +36,6 @@ CREATE TABLE IF NOT EXISTS contracts (
     CONSTRAINT fk_contract_partner
         FOREIGN KEY (partner_id)
         REFERENCES partners(id)
-        ON DELETE CASCADE
+        ON DELETE RESTRICT
         ON UPDATE CASCADE
 ) ENGINE=InnoDB;
