@@ -1,4 +1,3 @@
-
 <?php
 
 ob_start();
@@ -64,21 +63,21 @@ $formAction = $isEdit
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #20243a;
+    color: #b5a3ff;
     border-radius: 14px;
     font-size: 28px;
 }
 
 .contract-form-heading h2 {
     font-size: 24px;
-    color: #111827;
+    color: #f5f7ff;
     margin: 0 0 6px;
 }
 
 .contract-form-heading p {
     font-size: 14px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 0;
 }
 
@@ -92,19 +91,19 @@ $formAction = $isEdit
 .contract-form-section {
     margin-bottom: 24px;
     padding-bottom: 16px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #292d40;
 }
 
 .contract-form-section h3 {
     margin: 0 0 6px;
     font-size: 17px;
-    color: #111827;
+    color: #f5f7ff;
 }
 
 .contract-form-section p {
     margin: 0;
     font-size: 13px;
-    color: #6b7280;
+    color: #a5a0b5;
 }
 
 /* Form grid */
@@ -128,7 +127,7 @@ $formAction = $isEdit
 .contract-field label {
     font-size: 14px;
     font-weight: 600;
-    color: #374151;
+    color: #d8def5;
 }
 
 .contract-field input,
@@ -136,33 +135,33 @@ $formAction = $isEdit
     width: 100%;
     min-height: 44px;
     padding: 11px 14px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #292d40;
     border-radius: 8px;
     font-size: 14px;
     font-family: inherit;
-    background: #ffffff;
-    color: #111827;
+    background: #0b0f1e;
+    color: #f5f7ff;
     transition: border-color .15s, box-shadow .15s;
 }
 
 .contract-field input:focus,
 .contract-field select:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99,102,241,0.12);
+    border-color: #937aff;
+    box-shadow: 0 0 0 3px rgba(147,122,255,0.12);
 }
 
 .contract-field input::placeholder {
-    color: #9ca3af;
+    color: #9298af;
 }
 
 .required-mark {
-    color: #dc2626;
+    color: #ff7777;
 }
 
 .field-help {
     font-size: 12px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 0;
 }
 
@@ -182,9 +181,9 @@ $formAction = $isEdit
 .contract-form-info {
     padding: 14px 16px;
     margin-top: 24px;
-    border: 1px solid #e0e7ff;
-    background: #eef2ff;
-    color: #4f46e5;
+    border: 1px solid #41366b;
+    background: #18142a;
+    color: #c9beff;
     border-radius: 8px;
     font-size: 13px;
     line-height: 1.6;
@@ -199,7 +198,7 @@ $formAction = $isEdit
     gap: 12px;
     margin-top: 26px;
     padding-top: 22px;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #292d40;
 }
 
 .contract-form-actions .btn {
@@ -234,6 +233,17 @@ $formAction = $isEdit
 
 }
 
+/* Field validation */
+.contract-field .error-message {
+    color: #ff7777;
+    font-size: 13px;
+    margin: 0;
+}
+.contract-form-card .contract-field input.invalid,
+.contract-form-card .contract-field select.invalid {
+    border-color: #ff7777 !important;
+    box-shadow: 0 0 0 3px rgba(255,119,119,.10);
+}
 </style>
 
 <!-- PAGE HEADING -->
@@ -318,7 +328,7 @@ $formAction = $isEdit
 
     <!-- CONTRACT FORM -->
 
-    <form method="POST"
+    <form id="contractForm" method="POST"
           action="<?= $escape($formAction) ?>">
 
         <input type="hidden"
@@ -348,6 +358,7 @@ $formAction = $isEdit
 
                         <option
                             value="<?= $partner->getId() ?>"
+                            data-status="<?= $escape($partner->getStatus()) ?>"
                             <?= (int) $values['partner_id'] === $partner->getId()
                                 ? 'selected'
                                 : '' ?>>
@@ -363,6 +374,8 @@ $formAction = $isEdit
                 <p class="field-help">
                     Select the partner associated with this contract.
                 </p>
+
+                <span id="partner_idError" class="error-message" aria-live="polite"></span>
 
             </div>
 
@@ -388,6 +401,8 @@ $formAction = $isEdit
                     Enter a title between 2 and 150 characters.
                 </p>
 
+                <span id="titleError" class="error-message" aria-live="polite"></span>
+
             </div>
 
             <!-- START DATE -->
@@ -409,6 +424,8 @@ $formAction = $isEdit
                     Contract effective date.
                 </p>
 
+                <span id="start_dateError" class="error-message" aria-live="polite"></span>
+
             </div>
 
             <!-- END DATE -->
@@ -427,8 +444,10 @@ $formAction = $isEdit
                        value="<?= $escape($values['end_date']) ?>">
 
                 <p class="field-help">
-                    Must not be before the start date.
+                    Must be after the start date.
                 </p>
+
+                <span id="end_dateError" class="error-message" aria-live="polite"></span>
 
             </div>
 
@@ -479,6 +498,8 @@ $formAction = $isEdit
                     automatically from contract dates.
                 </p>
 
+                <span id="statusError" class="error-message" aria-live="polite"></span>
+
             </div>
 
             <!-- RENEWAL DATE -->
@@ -497,6 +518,8 @@ $formAction = $isEdit
                 <p class="field-help">
                     Optional. Leave empty for a new contract.
                 </p>
+
+                <span id="renewal_dateError" class="error-message" aria-live="polite"></span>
 
             </div>
 
@@ -545,6 +568,91 @@ $formAction = $isEdit
     </form>
 
 </div>
+
+<script>
+(function () {
+    const form = document.getElementById("contractForm");
+    const partner = document.getElementById("partner_id");
+    const title = document.getElementById("title");
+    const start = document.getElementById("start_date");
+    const end = document.getElementById("end_date");
+    const status = document.getElementById("status");
+    const renewal = document.getElementById("renewal_date");
+    const fields = [partner, title, start, end, status, renewal];
+    const isEdit = <?= $isEdit ? 'true' : 'false' ?>;
+
+    function clearError(field) {
+        field.classList.remove("invalid");
+        field.removeAttribute("aria-invalid");
+        document.getElementById(field.id + "Error").textContent = "";
+    }
+
+    form.addEventListener("submit", function (event) {
+        let valid = true;
+        fields.forEach(clearError);
+
+        function showError(field, message) {
+            document.getElementById(field.id + "Error").textContent = message;
+            field.classList.add("invalid");
+            field.setAttribute("aria-invalid", "true");
+            valid = false;
+        }
+
+        const now = new Date();
+        const today = now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+
+        if (!partner.value || Number(partner.value) <= 0) {
+            showError(partner, "Please select a business partner.");
+        } else if ((!isEdit || end.value >= today) &&
+                   partner.options[partner.selectedIndex].dataset.status !== "active") {
+            showError(partner, "Please select an active partner.");
+        }
+
+        if (title.value.trim().length < 2 || title.value.trim().length > 150) {
+            showError(title, "Contract title must be between 2 and 150 characters.");
+        }
+
+        if (!start.value || !start.validity.valid) {
+            showError(start, "Please enter a valid start date.");
+        }
+
+        if (!end.value || !end.validity.valid) {
+            showError(end, "Please enter a valid end date.");
+        } else if (start.value && end.value <= start.value) {
+            showError(end, "End date must be after start date.");
+        }
+
+        if (!["active", "expired", "renewed"].includes(status.value)) {
+            showError(status, "Please select a valid status.");
+        } else if (status.value === "expired" && end.value >= today) {
+            showError(status, "A contract with a current or future end date cannot be expired.");
+        }
+
+        if (renewal.validity.badInput || (renewal.value && !renewal.validity.valid)) {
+            showError(renewal, "Invalid renewal date.");
+        } else if (renewal.value && (renewal.value > today ||
+                   (end.value && renewal.value > end.value))) {
+            showError(renewal, "Renewal date must not be in the future or after the end date.");
+        }
+
+        if (!valid) {
+            event.preventDefault();
+            form.querySelector(".invalid").focus();
+        }
+    });
+
+    fields.forEach(function (field) {
+        field.setAttribute("aria-describedby", field.id + "Error");
+        field.addEventListener("input", function () { clearError(field); });
+        field.addEventListener("change", function () { clearError(field); });
+    });
+
+    // Keep browser validation as fallback if JavaScript is unavailable.
+    form.noValidate = true;
+})();
+</script>
 
 <?php
 
