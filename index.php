@@ -387,6 +387,17 @@ switch ($action) {
     // PARTNERS - LIST
     // ======================================================
 
+    // FRONTOFFICE - PARTNERS
+    case 'user_partners':
+        AuthController::requireAuth();
+
+        $search = is_string($_GET['search'] ?? null)
+            ? trim($_GET['search']) : '';
+
+        $partners = $partnerController->findActivePartners($search);
+        require __DIR__ . '/views/user_partners.php';
+        break;
+
     case 'admin_partners':
 
         AuthController::requireRole('admin');
