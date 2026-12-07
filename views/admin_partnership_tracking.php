@@ -56,21 +56,26 @@ foreach ($allPartners as $partner) {
 
 <style>
 
+/* PAGE HEADING */
+
 .tracking-heading {
     margin-bottom: 25px;
 }
 
 .tracking-heading h2 {
     font-size: 24px;
-    color: #111827;
+    color: #f5f7ff;
+    font-weight: 700;
     margin: 0 0 8px;
 }
 
 .tracking-heading p {
-    color: #6b7280;
+    color: #a5a0b5;
     font-size: 14px;
     margin: 0;
 }
+
+/* STATISTICS */
 
 .tracking-stats {
     display: grid;
@@ -81,99 +86,210 @@ foreach ($allPartners as $partner) {
 
 .tracking-stat {
     position: relative;
-    padding-right: 65px;
+    padding: 24px 75px 24px 24px;
+    min-height: 125px;
 }
 
 .tracking-icon {
     position: absolute;
     right: 16px;
     top: 18px;
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #e0e7ff;
-    color: #4f46e5;
-    border-radius: 10px;
+
+    background: #20243a;
+    color: #b5a3ff;
+
+    border-radius: 12px;
     font-size: 21px;
 }
 
 .tracking-icon.green {
-    background: #dcfce7;
-    color: #16a34a;
+    background: #153322;
+    color: #79d99b;
 }
 
 .tracking-icon.orange {
-    background: #fef3c7;
-    color: #b45309;
+    background: #362819;
+    color: #f3c96b;
 }
 
 .tracking-stats .value.orange {
-    color: #d97706;
+    color: #f3c96b;
 }
 
+.tracking-stats .value.green {
+    color: #79d99b;
+}
+
+.tracking-stats .value.accent {
+    color: #40e0d0;
+}
+
+.tracking-stats .label {
+    color: #a5a0b5;
+}
+
+/* DESCRIPTION */
+
 .tracking-description {
-    color: #6b7280;
-    font-size: 13px;
+    color: #a5a0b5;
+    font-size: 14px;
     margin-bottom: 22px;
+    line-height: 1.6;
+}
+
+/* INFORMATION BOX */
+
+.tracking-notice {
+    padding: 16px 20px;
+    margin-bottom: 24px;
+
+    background: rgba(147, 122, 255, 0.08);
+    border: 1px solid rgba(147, 122, 255, 0.25);
+
+    border-radius: 12px;
+    color: #c9beff;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* TABLE */
+
+.tracking-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tracking-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+}
+
+.tracking-table th {
+    color: #a5a0b5;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+.tracking-table td {
+    padding: 16px 12px;
+    color: #e5e5e5;
+    border-bottom: 1px solid #202128;
+    vertical-align: middle;
+}
+
+.tracking-table tbody tr {
+    transition: background .2s ease;
 }
 
 .tracking-table tbody tr:hover {
-    background: #f9fafb;
+    background: #151a31;
 }
 
-.tracking-partner {
-    font-weight: 600;
-    color: #111827;
+.tracking-table tbody tr:last-child td {
+    border-bottom: none;
 }
+
+.tracking-table .tracking-partner {
+    font-weight: 600;
+    color: #40e0d0;
+}
+
+/* COUNT BADGES */
 
 .tracking-count {
     display: inline-block;
-    min-width: 30px;
+    min-width: 34px;
     text-align: center;
-    padding: 5px 10px;
-    background: #f3f4f6;
+    padding: 6px 11px;
+
+    background: #20243a;
+    color: #e5e5e5;
+
+    border: 1px solid #30354d;
     border-radius: 8px;
+
+    font-size: 13px;
     font-weight: 600;
 }
 
 .tracking-count.green {
-    background: #dcfce7;
-    color: #16a34a;
+    background: #153322;
+    color: #79d99b;
+    border-color: #245638;
 }
 
 .tracking-count.orange {
-    background: #fef3c7;
-    color: #b45309;
+    background: #362819;
+    color: #f3c96b;
+    border-color: #594123;
 }
 
 .tracking-count.red {
-    background: #fee2e2;
-    color: #dc2626;
+    background: #351818;
+    color: #ff7777;
+    border-color: #572525;
 }
 
 .tracking-count.purple {
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #252044;
+    color: #b5a3ff;
+    border-color: #41366b;
 }
 
-.tracking-notice {
-    padding: 16px;
-    margin-bottom: 24px;
-    background: #eef2ff;
-    border: 1px solid #e0e7ff;
-    border-radius: 10px;
-    color: #4f46e5;
-    font-size: 13px;
-    line-height: 1.6;
+.tracking-count.blue {
+    background: #172b42;
+    color: #8ab4ff;
+    border-color: #29496b;
 }
 
-.tracking-empty {
+/* PARTNER STATUS */
+
+.tracking-table .badge-active {
+    background: #153322;
+    color: #79d99b;
+    border: 1px solid #245638;
+}
+
+.tracking-table .badge-inactive {
+    background: #351818;
+    color: #ff7777;
+    border: 1px solid #572525;
+}
+
+/* BUTTONS */
+
+.tracking-table .btn-outline {
+    background: transparent;
+    color: #40e0d0;
+    border: 1px solid #40e0d0;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.tracking-table .btn-outline:hover {
+    background: rgba(64, 224, 208, 0.1);
+}
+
+/* EMPTY TABLE */
+
+.tracking-table .tracking-empty {
     text-align: center;
-    padding: 30px;
-    color: #6b7280;
+    padding: 35px;
+    color: #a5a0b5;
 }
+
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 1100px) {
 
@@ -187,6 +303,15 @@ foreach ($allPartners as $partner) {
 
     .tracking-stats {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .tracking-heading h2 {
+        font-size: 22px;
+    }
+
+    .tracking-notice {
+        padding: 14px;
     }
 
 }
@@ -211,7 +336,9 @@ foreach ($allPartners as $partner) {
 
     <div class="stat-card tracking-stat">
 
-        <div class="tracking-icon">&#129309;</div>
+        <div class="tracking-icon">
+            &#129309;
+        </div>
 
         <div class="label">Total partners</div>
 
@@ -223,7 +350,9 @@ foreach ($allPartners as $partner) {
 
     <div class="stat-card tracking-stat">
 
-        <div class="tracking-icon green">&#10003;</div>
+        <div class="tracking-icon green">
+            &#10003;
+        </div>
 
         <div class="label">Active partners</div>
 
@@ -235,7 +364,9 @@ foreach ($allPartners as $partner) {
 
     <div class="stat-card tracking-stat">
 
-        <div class="tracking-icon">&#128196;</div>
+        <div class="tracking-icon">
+            &#128196;
+        </div>
 
         <div class="label">Total contracts</div>
 
@@ -247,7 +378,9 @@ foreach ($allPartners as $partner) {
 
     <div class="stat-card tracking-stat">
 
-        <div class="tracking-icon orange">&#9888;</div>
+        <div class="tracking-icon orange">
+            &#9888;
+        </div>
 
         <div class="label">Contract alerts</div>
 
@@ -296,6 +429,8 @@ foreach ($allPartners as $partner) {
         for each business partner.
 
     </p>
+
+    <div class="tracking-table-wrapper">
 
     <table class="tracking-table">
 
@@ -421,7 +556,7 @@ foreach ($allPartners as $partner) {
 
                     <td>
 
-                        <span class="tracking-count">
+                        <span class="tracking-count blue">
                             <?= $counts['upcoming'] ?>
                         </span>
 
@@ -447,6 +582,8 @@ foreach ($allPartners as $partner) {
         </tbody>
 
     </table>
+
+    </div>
 
 </div>
 
