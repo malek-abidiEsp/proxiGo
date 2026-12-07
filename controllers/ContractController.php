@@ -51,10 +51,14 @@ class ContractController
         $stmt = $this->db->query(
             "SELECT contracts.*,
                     partners.name AS partner_name,
-                    DATEDIFF(contracts.end_date, CURDATE())
-                        AS days_remaining,
+
+                    DATEDIFF(
+                        contracts.end_date,
+                        CURDATE()
+                    ) AS days_remaining,
 
                     CASE
+
                         WHEN contracts.end_date < CURDATE()
                             THEN 'expired'
 
@@ -64,13 +68,14 @@ class ContractController
                         WHEN DATEDIFF(
                             contracts.end_date,
                             CURDATE()
-                        ) <= 30
+                        ) <= " . self::EXPIRING_DAYS . "
                             THEN 'expiring_soon'
 
                         WHEN contracts.status = 'renewed'
                             THEN 'renewed'
 
                         ELSE 'active'
+
                     END AS display_status
 
              FROM contracts
@@ -114,7 +119,7 @@ class ContractController
     }
 
     // =========================================================
-    // READ ONE
+    // READ ONE CONTRACT
     // =========================================================
 
     public function findById(int $id): ?ContractModel
@@ -156,99 +161,13 @@ class ContractController
     }
 
     // =========================================================
-    // DATE VALIDATION
-    // =========================================================
-
-    private function isValidDate(string $date): bool
-    {
-        $parsed = DateTime::createFromFormat('!Y-m-d', $date);
-
-        return $parsed !== false
-            && $parsed->format('Y-m-d') === $date;
-    }
-
-    // =========================================================
-    // VALIDATION
-    // =========================================================
-
-    private function validate(array $post): array
-    {
-        $errors = [];
-
-        $partnerId = (int) ($post['partner_id'] ?? 0);
-        $title = trim($post['title'] ?? '');
-        $startDate = trim($post['start_date'] ?? '');
-        $endDate = trim($post['end_date'] ?? '');
-        $status = $post['status'] ?? '';
-        $renewalDate = trim($post['renewal_date'] ?? '');
-
-        // Partner
-
-        if (
-            $partnerId <= 0 ||
-            !$this->partnerExists($partnerId)
-        ) {
-            $errors[] = 'Please select a valid partner.';
-        }
-
-        // Title
-
-        if (strlen($title) < 2 || strlen($title) > 150) {
-            $errors[] = 'Contract title must be between 2 and 150 characters.';
-        }
-
-        // Start date
-
-        if (!$this->isValidDate($startDate)) {
-            $errors[] = 'Please enter a valid start date.';
-        }
-
-        // End date
-
-        if (!$this->isValidDate($endDate)) {
-            $errors[] = 'Please enter a valid end date.';
-        }
-
-        // Date comparison
-
-        if (
-            $this->isValidDate($startDate) &&
-            $this->isValidDate($endDate)
-        ) {
-            if ($endDate < $startDate) {
-                $errors[] = 'End date must not be before start date.';
-            }
-        }
-
-        // Status
-
-        if (!in_array($status, self::STATUSES, true)) {
-            $errors[] = 'Invalid contract status.';
-        }
-
-        // Renewal date
-
-        if ($renewalDate !== '') {
-
-            if (!$this->isValidDate($renewalDate)) {
-
-                $errors[] = 'Invalid renewal date.';
-
-
-            }
-        }
-
-        return $errors;
-    }
-
-    // =========================================================
     // CHECK PARTNER
     // =========================================================
 
-    private function partnerExists(int $partnerId): bool
+    private function findPartner(int $partnerId): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT id
+            'SELECT id, status
              FROM partners
              WHERE id = :id
              LIMIT 1'
@@ -258,121 +177,365 @@ class ContractController
             'id' => $partnerId
         ]);
 
-        return (bool) $stmt->fetch();
+        $row = $stmt->fetch();
+
+        return $row ?: null;
     }
 
     // =========================================================
-    // CREATE
+    // CSRF TOKEN VALIDATION
+    // =========================================================
+
+    private function validToken(array $post): bool
+    {
+        $token = $post['csrf_token'] ?? null;
+
+        return is_string($token)
+            && $this->auth->verifyCsrfToken($token);
+    }
+
+    // =========================================================
+    // DATE VALIDATION
+    // =========================================================
+
+    private function isValidDate(string $date): bool
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date)) {
+            return false;
+        }
+
+        if ((int) substr($date, 0, 4) < 1000) {
+            return false;
+        }
+
+        $parsed = DateTime::createFromFormat(
+            '!Y-m-d',
+            $date
+        );
+
+        return $parsed !== false
+            && $parsed->format('Y-m-d') === $date;
+    }
+
+    // =========================================================
+    // PHP FORM VALIDATION
+    // =========================================================
+
+    private function validate(
+        array $post,
+        bool $isEdit = false
+    ): array
+    {
+        $errors = [];
+
+        // Check submitted data types
+
+        $fields = [
+            'partner_id',
+            'title',
+            'start_date',
+            'end_date',
+            'status',
+            'renewal_date'
+        ];
+
+        foreach ($fields as $field) {
+
+            if (isset($post[$field])
+                && !is_string($post[$field])) {
+
+                return ['Invalid form data.'];
+            }
+        }
+
+        // Get submitted values
+
+        $partnerId = filter_var(
+            $post['partner_id'] ?? '',
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $title = trim($post['title'] ?? '');
+
+        $startDate = trim($post['start_date'] ?? '');
+
+        $endDate = trim($post['end_date'] ?? '');
+
+        $status = $post['status'] ?? '';
+
+        $renewalDate = trim(
+            $post['renewal_date'] ?? ''
+        );
+
+        $today = date('Y-m-d');
+
+        // -----------------------------------------------------
+        // PARTNER VALIDATION
+        // -----------------------------------------------------
+
+        $partner = $partnerId !== false
+            ? $this->findPartner($partnerId)
+            : null;
+
+        if (!$partner) {
+
+            $errors[] = 'Please select a valid partner.';
+
+        } elseif (
+            (!$isEdit || $endDate >= $today)
+            && $partner['status'] !== 'active'
+        ) {
+
+            $errors[] = 'Please select an active partner.';
+        }
+
+        // -----------------------------------------------------
+        // TITLE VALIDATION
+        // -----------------------------------------------------
+
+        if (
+            mb_strlen($title) < 2 ||
+            mb_strlen($title) > 150
+        ) {
+
+            $errors[] =
+                'Contract title must be between 2 and 150 characters.';
+        }
+
+        // -----------------------------------------------------
+        // START DATE VALIDATION
+        // -----------------------------------------------------
+
+        $validStartDate = $this->isValidDate($startDate);
+
+        if (!$validStartDate) {
+
+            $errors[] =
+                'Please enter a valid start date.';
+        }
+
+        // -----------------------------------------------------
+        // END DATE VALIDATION
+        // -----------------------------------------------------
+
+        $validEndDate = $this->isValidDate($endDate);
+
+        if (!$validEndDate) {
+
+            $errors[] =
+                'Please enter a valid end date.';
+        }
+
+        // -----------------------------------------------------
+        // DATE COMPARISON
+        // -----------------------------------------------------
+
+        if ($validStartDate && $validEndDate) {
+
+            if ($endDate <= $startDate) {
+
+                $errors[] =
+                    'End date must be after start date.';
+            }
+        }
+
+        // -----------------------------------------------------
+        // STATUS VALIDATION
+        // -----------------------------------------------------
+
+        if (!in_array($status, self::STATUSES, true)) {
+
+            $errors[] = 'Invalid contract status.';
+
+        } elseif (
+            $status === 'expired'
+            && $validEndDate
+            && $endDate >= $today
+        ) {
+
+            $errors[] =
+                'A contract with a current or future end date cannot be expired.';
+        }
+
+        // -----------------------------------------------------
+        // RENEWAL DATE VALIDATION
+        // -----------------------------------------------------
+
+        if ($renewalDate !== '') {
+
+            if (!$this->isValidDate($renewalDate)) {
+
+                $errors[] = 'Invalid renewal date.';
+
+            } else {
+
+                if ($renewalDate > $today) {
+
+                    $errors[] =
+                        'Renewal date cannot be in the future.';
+                }
+
+                if (
+                    $validEndDate
+                    && $renewalDate > $endDate
+                ) {
+
+                    $errors[] =
+                        'Renewal date cannot be after the end date.';
+                }
+            }
+        }
+
+        return $errors;
+    }
+
+    // =========================================================
+    // PREPARE FORM VALUES
+    // =========================================================
+
+    private function values(array $post): array
+    {
+        $renewalDate = trim(
+            $post['renewal_date'] ?? ''
+        );
+
+        return [
+            'partner_id' => (int) $post['partner_id'],
+
+            'title' => trim($post['title']),
+
+            'start_date' => trim($post['start_date']),
+
+            'end_date' => trim($post['end_date']),
+
+            'status' => $post['status'],
+
+            'renewal_date' => $renewalDate !== ''
+                ? $renewalDate
+                : null
+        ];
+    }
+
+    // =========================================================
+    // CREATE CONTRACT
     // =========================================================
 
     public function create(array $post): array
     {
-        if (
-            !$this->auth->verifyCsrfToken(
-                $post['csrf_token'] ?? null
-            )
-        ) {
-            return ['Invalid security token. Please try again.'];
+        AuthController::requireRole('admin');
+
+        if (!$this->validToken($post)) {
+
+            return [
+                'Invalid security token. Please try again.'
+            ];
         }
 
         $errors = $this->validate($post);
 
         if (!empty($errors)) {
+
             return $errors;
         }
 
-        $stmt = $this->db->prepare(
-            'INSERT INTO contracts
-            (
-                partner_id,
-                title,
-                start_date,
-                end_date,
-                status,
-                renewal_date
-            )
-            VALUES
-            (
-                :partner_id,
-                :title,
-                :start_date,
-                :end_date,
-                :status,
-                :renewal_date
-            )'
-        );
+        try {
 
-        $ok = $stmt->execute([
-            'partner_id' => (int) $post['partner_id'],
-            'title' => trim($post['title']),
-            'start_date' => trim($post['start_date']),
-            'end_date' => trim($post['end_date']),
-            'status' => $post['status'],
+            $stmt = $this->db->prepare(
+                'INSERT INTO contracts
+                (
+                    partner_id,
+                    title,
+                    start_date,
+                    end_date,
+                    status,
+                    renewal_date
+                )
+                VALUES
+                (
+                    :partner_id,
+                    :title,
+                    :start_date,
+                    :end_date,
+                    :status,
+                    :renewal_date
+                )'
+            );
 
-            'renewal_date' =>
-                trim($post['renewal_date'] ?? '') !== ''
-                    ? trim($post['renewal_date'])
-                    : null
-        ]);
+            $ok = $stmt->execute(
+                $this->values($post)
+            );
 
-        return $ok
-            ? []
-            : ['An error occurred while creating the contract.'];
+            return $ok
+                ? []
+                : ['An error occurred while creating the contract.'];
+
+        } catch (PDOException $e) {
+
+            return [
+                'An error occurred while creating the contract.'
+            ];
+        }
     }
 
     // =========================================================
-    // UPDATE
+    // UPDATE CONTRACT
     // =========================================================
 
     public function update(int $id, array $post): array
     {
-        if (
-            !$this->auth->verifyCsrfToken(
-                $post['csrf_token'] ?? null
-            )
-        ) {
-            return ['Invalid security token. Please try again.'];
+        AuthController::requireRole('admin');
+
+        if (!$this->validToken($post)) {
+
+            return [
+                'Invalid security token. Please try again.'
+            ];
         }
 
         if (!$this->findById($id)) {
+
             return ['Contract not found.'];
         }
 
-        $errors = $this->validate($post);
+        $errors = $this->validate($post, true);
 
         if (!empty($errors)) {
+
             return $errors;
         }
 
-        $stmt = $this->db->prepare(
-            'UPDATE contracts
-             SET partner_id = :partner_id,
-                 title = :title,
-                 start_date = :start_date,
-                 end_date = :end_date,
-                 status = :status,
-                 renewal_date = :renewal_date
-             WHERE id = :id'
-        );
+        try {
 
-        $ok = $stmt->execute([
-            'partner_id' => (int) $post['partner_id'],
-            'title' => trim($post['title']),
-            'start_date' => trim($post['start_date']),
-            'end_date' => trim($post['end_date']),
-            'status' => $post['status'],
+            $stmt = $this->db->prepare(
+                'UPDATE contracts
 
-            'renewal_date' =>
-                trim($post['renewal_date'] ?? '') !== ''
-                    ? trim($post['renewal_date'])
-                    : null,
+                 SET partner_id = :partner_id,
+                     title = :title,
+                     start_date = :start_date,
+                     end_date = :end_date,
+                     status = :status,
+                     renewal_date = :renewal_date
 
-            'id' => $id
-        ]);
+                 WHERE id = :id'
+            );
 
-        return $ok
-            ? []
-            : ['An error occurred while updating the contract.'];
+            $values = $this->values($post);
+
+            $values['id'] = $id;
+
+            $ok = $stmt->execute($values);
+
+            return $ok
+                ? []
+                : ['An error occurred while updating the contract.'];
+
+        } catch (PDOException $e) {
+
+            return [
+                'An error occurred while updating the contract.'
+            ];
+        }
     }
 
     // =========================================================
@@ -383,76 +546,158 @@ class ContractController
     {
         AuthController::requireRole('admin');
 
-        $token = $post['csrf_token'] ?? null;
-        if (!is_string($token) || !$this->auth->verifyCsrfToken($token)) {
-            return ['Invalid security token. Please try again.'];
+        if (!$this->validToken($post)) {
+
+            return [
+                'Invalid security token. Please try again.'
+            ];
         }
 
+        // Find contract
+
         $contract = $this->findById($id);
+
         if (!$contract) {
+
             return ['Contract not found.'];
         }
 
-        $newEndDate = $post['new_end_date'] ?? '';
-        if (!is_string($newEndDate) || !$this->isValidDate($newEndDate)) {
-            return ['Please enter a valid new end date.'];
-        }
+        // Check associated partner
 
-        if ($newEndDate <= $contract->getEndDate()) {
-            return ['The new end date must be after the current end date.'];
-        }
-
-        $stmt = $this->db->prepare(
-            "UPDATE contracts
-             SET end_date = :new_end_date,
-                 renewal_date = CURDATE(),
-                 status = 'renewed'
-             WHERE id = :id
-               AND end_date = :old_end_date
-               AND :future_date > CURDATE()"
+        $partner = $this->findPartner(
+            $contract->getPartnerId()
         );
 
-        $stmt->execute([
-            'new_end_date' => $newEndDate,
-            'id' => $id,
-            'old_end_date' => $contract->getEndDate(),
-            'future_date' => $newEndDate
-        ]);
+        if (
+            !$partner ||
+            $partner['status'] !== 'active'
+        ) {
 
-        return $stmt->rowCount() === 1
-            ? []
-            : ['Choose a future end date or reload the contract and try again.'];
+            return [
+                'Cannot renew a contract associated with an inactive partner.'
+            ];
+        }
+
+        // Get new end date
+
+        $newEndDate = $post['new_end_date'] ?? '';
+
+        if (
+            !is_string($newEndDate)
+            || !$this->isValidDate($newEndDate)
+        ) {
+
+            return [
+                'Please enter a valid new end date.'
+            ];
+        }
+
+        // Compare with current end date
+
+        if ($newEndDate <= $contract->getEndDate()) {
+
+            return [
+                'The new end date must be after the current end date.'
+            ];
+        }
+
+        // New date must be in the future
+
+        if ($newEndDate <= date('Y-m-d')) {
+
+            return [
+                'The new end date must be in the future.'
+            ];
+        }
+
+        try {
+
+            $stmt = $this->db->prepare(
+                "UPDATE contracts
+
+                 SET end_date = :new_end_date,
+                     renewal_date = CURDATE(),
+                     status = 'renewed'
+
+                 WHERE id = :id
+
+                   AND end_date = :old_end_date
+
+                   AND :future_date > CURDATE()
+
+                   AND EXISTS (
+                       SELECT 1
+                       FROM partners
+                       WHERE partners.id = contracts.partner_id
+                       AND partners.status = 'active'
+                   )"
+            );
+
+            $stmt->execute([
+                'new_end_date' => $newEndDate,
+
+                'id' => $id,
+
+                'old_end_date' =>
+                    $contract->getEndDate(),
+
+                'future_date' => $newEndDate
+            ]);
+
+            return $stmt->rowCount() === 1
+                ? []
+                : [
+                    'Unable to renew the contract. Reload the page and try again.'
+                ];
+
+        } catch (PDOException $e) {
+
+            return [
+                'An error occurred while renewing the contract.'
+            ];
+        }
     }
 
     // =========================================================
-    // DELETE
+    // DELETE CONTRACT
     // =========================================================
 
     public function delete(int $id, array $post): array
     {
-        if (
-            !$this->auth->verifyCsrfToken(
-                $post['csrf_token'] ?? null
-            )
-        ) {
-            return ['Invalid security token. Please try again.'];
+        AuthController::requireRole('admin');
+
+        if (!$this->validToken($post)) {
+
+            return [
+                'Invalid security token. Please try again.'
+            ];
         }
 
         if (!$this->findById($id)) {
+
             return ['Contract not found.'];
         }
 
-        $stmt = $this->db->prepare(
-            'DELETE FROM contracts
-             WHERE id = :id'
-        );
+        try {
 
-        $ok = $stmt->execute([
-            'id' => $id
-        ]);
+            $stmt = $this->db->prepare(
+                'DELETE FROM contracts
+                 WHERE id = :id'
+            );
 
-        return $ok
-            ? []
-            : ['An error occurred while deleting the contract.'];
+            $stmt->execute([
+                'id' => $id
+            ]);
+
+            return $stmt->rowCount() === 1
+                ? []
+                : ['Contract could not be deleted.'];
+
+        } catch (PDOException $e) {
+
+            return [
+                'An error occurred while deleting the contract.'
+            ];
+        }
     }
 }
