@@ -134,6 +134,7 @@ th { color: var(--chrome-text-light); font-weight: 600; }
     <div class="brand">MyApp</div>
     <div class="links">
         <?php if (!empty($_SESSION['user_id'])): ?>
+            <a href="index.php?action=user_partners">Our Partners</a>
             <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
                 <a href="index.php?action=admin">Admin panel</a>
             <?php else: ?>
