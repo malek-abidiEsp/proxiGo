@@ -1,4 +1,3 @@
-
 <?php
 
 ob_start();
@@ -53,11 +52,11 @@ $filteredPartners = array_filter(
 .partners-heading h2 {
     font-size: 24px;
     margin: 0 0 8px;
-    color: #111827;
+    color: #e5e5e5;
 }
 
 .partners-heading p {
-    color: #6b7280;
+    color: #a5a0b5;
     font-size: 14px;
     margin: 0;
 }
@@ -74,17 +73,17 @@ $filteredPartners = array_filter(
     right: 20px;
     top: 20px;
     font-size: 24px;
-    background: #e0e7ff;
+    background: #252044;
     padding: 10px;
     border-radius: 12px;
 }
 
 .partner-stat.active-stat .stat-icon {
-    background: #dcfce7;
+    background: #153322;
 }
 
 .partner-stat.inactive-stat .stat-icon {
-    background: #fee2e2;
+    background: #351818;
 }
 
 /* Search and filters */
@@ -96,19 +95,19 @@ $filteredPartners = array_filter(
     gap: 12px;
     margin: 20px 0;
     padding: 16px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background: #11121f;
+    border: 1px solid #29283a;
     border-radius: 10px;
 }
 
 .partner-filters input,
 .partner-filters select {
     padding: 10px 12px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #29283a;
     border-radius: 8px;
-    background: #ffffff;
+    background: #040404;
     font-size: 14px;
-    color: #111827;
+    color: #e5e5e5;
 }
 
 .partner-filters input {
@@ -119,14 +118,14 @@ $filteredPartners = array_filter(
 .partner-filters input:focus,
 .partner-filters select:focus {
     outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    border-color: #937aff;
+    box-shadow: 0 0 0 3px rgba(147,122,255,0.15);
 }
 
 /* Partner table */
 
 .partners-table tbody tr:hover {
-    background: #f9fafb;
+    background: #11121f;
 }
 
 .partner-name {
@@ -144,26 +143,26 @@ $filteredPartners = array_filter(
     height: 36px;
     flex-shrink: 0;
     border-radius: 10px;
-    background: #e0e7ff;
-    color: #4f46e5;
+    background: #252044;
+    color: #b5a3ff;
     font-weight: 700;
     font-size: 16px;
 }
 
 .partner-status-active {
-    background: #dcfce7;
-    color: #16a34a;
+    background: #153322;
+    color: #79d99b;
 }
 
 .partner-status-inactive {
-    background: #fee2e2;
-    color: #dc2626;
+    background: #351818;
+    color: #ff7777;
 }
 
 .partner-empty {
     text-align: center;
     padding: 40px;
-    color: #6b7280;
+    color: #a5a0b5;
 }
 
 .partner-empty .empty-icon {
@@ -173,7 +172,7 @@ $filteredPartners = array_filter(
 
 .partner-results {
     font-size: 13px;
-    color: #6b7280;
+    color: #a5a0b5;
     margin: 12px 0;
 }
 
@@ -192,6 +191,25 @@ $filteredPartners = array_filter(
 
 }
 
+
+/* ProxiGo dark theme: page-specific overrides */
+.partners-heading h2 { color: #e5e5e5; }
+.partner-stat .label { color: #a5a0b5; padding-right: 48px; }
+.partner-stat .stat-icon { color: #40e0d0; background: rgba(64,224,208,.10); }
+.partner-stat.active-stat .stat-icon { color: #79d99b; background: #153322; }
+.partner-stat.inactive-stat .stat-icon { color: #ff7777; background: #351818; }
+.partner-filters { background: #11121f; }
+.partner-filters input, .partner-filters select { color-scheme: dark; color: #e5e5e5; }
+.partner-filters input::placeholder { color: #a5a0b5; }
+.partner-filters select option { background: #11121f; color: #e5e5e5; }
+.partner-filters .btn-outline, .partners-table .btn-outline { background: transparent; color: #40e0d0; border: 1px solid #40e0d0; }
+.partner-filters .btn-outline:hover, .partners-table .btn-outline:hover { background: rgba(64,224,208,.10); color: #40e0d0; }
+.partner-filters .btn:not(.btn-outline), .card-head .btn { background: #40e0d0; border-color: #40e0d0; color: #03010e; }
+.partner-filters .btn:not(.btn-outline):hover, .card-head .btn:hover { background: #70efe2; }
+.partners-table .partner-status-active { background: #153322; color: #79d99b; }
+.partners-table .partner-status-inactive { background: #351818; color: #ff7777; }
+.partners-table th { color: #a5a0b5; }
+.partners-table .partner-name { color: #e5e5e5; }
 </style>
 
 <!-- PAGE TITLE -->
