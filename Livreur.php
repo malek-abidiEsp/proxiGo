@@ -22,7 +22,7 @@ if ($user === null) {
     exit;
 }
 
-$livreurController = new LivreurController($db);
+$livreurController = new LivreurController();
 $action = $_GET['action'] ?? 'index';
 
 if ($action === 'index') {
@@ -70,13 +70,8 @@ if ($action === 'index') {
     $zone = trim($_POST['zone'] ?? '');
     $vehicule = trim($_POST['vehicule'] ?? '');
 
-    $success = $livreurController->add(
-        $userId,
-        $nom,
-        $telephone,
-        $zone,
-        $vehicule
-    );
+    $livreur = new Livreur($userId, $nom, $telephone, $zone, $vehicule);
+    $success = $livreurController->add($livreur);
 
     $_SESSION['livreur_flash'] = [
         'type' => $success ? 'success' : 'error',
@@ -119,13 +114,8 @@ if ($action === 'index') {
     $zone = trim($_POST['zone'] ?? '');
     $vehicule = trim($_POST['vehicule'] ?? '');
 
-    $success = $livreurController->update(
-        $id,
-        $nom,
-        $telephone,
-        $zone,
-        $vehicule
-    );
+    $livreur = new Livreur(0, $nom, $telephone, $zone, $vehicule);
+    $success = $livreurController->update($livreur, $id);
 
     $_SESSION['livreur_flash'] = [
         'type' => $success ? 'success' : 'error',

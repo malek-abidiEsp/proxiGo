@@ -1,56 +1,160 @@
+﻿<?php
 
-<?php
-
-require_once __DIR__ . '/../models/LivreurModel.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/Livreur.php';
 
 class LivreurController
 {
-    private $model;
-
-    public function __construct($db)
+    public function index(): array
     {
-        $this->model = new LivreurModel($db);
+        $sql = "SELECT l.*, u.username
+                FROM livreur l
+                LEFT JOIN users u ON l.user_id = u.id
+                ORDER BY l.id DESC";
+
+        try {
+            return Database::getConnexion()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            return [];
+        }
     }
 
-    public function index()
+    public function show(int $id): ?array
     {
-        return $this->model->getAll();
+        $sql = "SELECT l.*, u.username
+                FROM livreur l
+                LEFT JOIN users u ON l.user_id = u.id
+                WHERE l.id = :id";
+
+        try {
+            $query = Database::getConnexion()->prepare($sql);
+            $query->execute(['id' => $id]);
+            $result = $query->fetch(PDO::FETCH_ASSOC);
+
+            return $result ?: null;
+        } catch (PDOException $e) {
+            return null;
+        }
     }
 
-    public function show($id)
+    public function add(Livreur $livreur): bool
     {
-        return $this->model->getById($id);
+        if (
+            $livreur->getUserId() <= 0 ||
+            trim($livreur->getNom()) === '' ||
+            !preg_match('/^[0-9]{8}$/', $livreur->getTelephone()) ||
+            trim($livreur->getZone()) === ''
+        ) {
+            return false;
+        }
+
+        $db = Database::getConnexion();
+
+        try {
+            $checkUser = $db->prepare(
+                "SELECT id FROM users WHERE id = :user_id AND role_id = 2"
+            );
+            $checkUser->execute(['user_id' => $livreur->getUserId()]);
+
+            if (!$checkUser->fetch()) {
+                return false;
+            }
+
+            $checkLivreur = $db->prepare(
+                "SELECT id FROM livreur WHERE user_id = :user_id"
+            );
+            $checkLivreur->execute(['user_id' => $livreur->getUserId()]);
+
+            if ($checkLivreur->fetch()) {
+                return false;
+            }
+
+            $sql = "INSERT INTO livreur
+                    (user_id, nom, telephone, zone, disponibilite, vehicule, note_moyenne, nb_livraisons)
+                    VALUES
+                    (:user_id, :nom, :telephone, :zone, :disponibilite, :vehicule, :note_moyenne, :nb_livraisons)";
+
+            $query = $db->prepare($sql);
+
+            return $query->execute([
+                'user_id' => $livreur->getUserId(),
+                'nom' => $livreur->getNom(),
+                'telephone' => $livreur->getTelephone(),
+                'zone' => $livreur->getZone(),
+                'disponibilite' => $livreur->getDisponibilite(),
+                'vehicule' => $livreur->getVehicule(),
+                'note_moyenne' => $livreur->getNoteMoyenne(),
+                'nb_livraisons' => $livreur->getNbLivraisons()
+            ]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    public function add($user_id, $nom, $telephone, $zone, $vehicule)
+    public function update(Livreur $livreur, int $id): bool
     {
-        return $this->model->add(
-            $user_id,
-            $nom,
-            $telephone,
-            $zone,
-            $vehicule
-        );
+        if (
+            $id <= 0 ||
+            trim($livreur->getNom()) === '' ||
+            !preg_match('/^[0-9]{8}$/', $livreur->getTelephone()) ||
+            trim($livreur->getZone()) === ''
+        ) {
+            return false;
+        }
+
+        $sql = "UPDATE livreur
+                SET nom = :nom, telephone = :telephone, zone = :zone, vehicule = :vehicule
+                WHERE id = :id";
+
+        try {
+            $query = Database::getConnexion()->prepare($sql);
+
+            return $query->execute([
+                'id' => $id,
+                'nom' => $livreur->getNom(),
+                'telephone' => $livreur->getTelephone(),
+                'zone' => $livreur->getZone(),
+                'vehicule' => $livreur->getVehicule()
+            ]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    public function update($id, $nom, $telephone, $zone, $vehicule)
+    public function updateDisponibilite(int $id, int $disponibilite): bool
     {
-        return $this->model->update(
-            $id,
-            $nom,
-            $telephone,
-            $zone,
-            $vehicule
-        );
+        if ($id <= 0 || !in_array($disponibilite, [0, 1], true)) {
+            return false;
+        }
+
+        try {
+            $query = Database::getConnexion()->prepare(
+                "UPDATE livreur SET disponibilite = :disponibilite WHERE id = :id"
+            );
+
+            return $query->execute([
+                'id' => $id,
+                'disponibilite' => $disponibilite
+            ]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    public function updateDisponibilite($id, $disponibilite)
+    public function delete(int $id): bool
     {
-        return $this->model->updateDisponibilite($id, $disponibilite);
-    }
+        if ($id <= 0) {
+            return false;
+        }
 
-    public function delete($id)
-    {
-        return $this->model->delete($id);
+        try {
+            $query = Database::getConnexion()->prepare(
+                "DELETE FROM livreur WHERE id = :id"
+            );
+
+            return $query->execute(['id' => $id]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }

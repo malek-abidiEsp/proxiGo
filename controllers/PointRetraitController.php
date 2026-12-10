@@ -1,39 +1,105 @@
+﻿<?php
 
-<?php
-
-require_once __DIR__ . '/../models/PointRetraitModel.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/PointRetrait.php';
 
 class PointRetraitController
 {
-    private $model;
-
-    public function __construct($db)
+    public function index(): array
     {
-        $this->model = new PointRetraitModel($db);
+        try {
+            return Database::getConnexion()
+                ->query("SELECT * FROM point_retrait ORDER BY id DESC")
+                ->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            return [];
+        }
     }
 
-    public function index()
+    public function show(int $id): ?array
     {
-        return $this->model->getAll();
+        try {
+            $query = Database::getConnexion()->prepare(
+                "SELECT * FROM point_retrait WHERE id = :id"
+            );
+            $query->execute(['id' => $id]);
+            $result = $query->fetch(PDO::FETCH_ASSOC);
+
+            return $result ?: null;
+        } catch (PDOException $e) {
+            return null;
+        }
     }
 
-    public function show($id)
+    public function store(PointRetrait $pointRetrait): bool
     {
-        return $this->model->getById($id);
+        if (
+            trim($pointRetrait->getNom()) === '' ||
+            trim($pointRetrait->getAdresse()) === '' ||
+            trim($pointRetrait->getHoraires()) === ''
+        ) {
+            return false;
+        }
+
+        $sql = "INSERT INTO point_retrait (nom, adresse, horaires)
+                VALUES (:nom, :adresse, :horaires)";
+
+        try {
+            $query = Database::getConnexion()->prepare($sql);
+
+            return $query->execute([
+                'nom' => $pointRetrait->getNom(),
+                'adresse' => $pointRetrait->getAdresse(),
+                'horaires' => $pointRetrait->getHoraires()
+            ]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    public function store($nom, $adresse, $horaires)
+    public function update(PointRetrait $pointRetrait, int $id): bool
     {
-        return $this->model->add($nom, $adresse, $horaires);
+        if (
+            $id <= 0 ||
+            trim($pointRetrait->getNom()) === '' ||
+            trim($pointRetrait->getAdresse()) === '' ||
+            trim($pointRetrait->getHoraires()) === ''
+        ) {
+            return false;
+        }
+
+        $sql = "UPDATE point_retrait
+                SET nom = :nom, adresse = :adresse, horaires = :horaires
+                WHERE id = :id";
+
+        try {
+            $query = Database::getConnexion()->prepare($sql);
+
+            return $query->execute([
+                'id' => $id,
+                'nom' => $pointRetrait->getNom(),
+                'adresse' => $pointRetrait->getAdresse(),
+                'horaires' => $pointRetrait->getHoraires()
+            ]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    public function update($id, $nom, $adresse, $horaires)
+    public function destroy(int $id): bool
     {
-        return $this->model->update($id, $nom, $adresse, $horaires);
-    }
+        if ($id <= 0) {
+            return false;
+        }
 
-    public function destroy($id)
-    {
-        return $this->model->delete($id);
+        try {
+            $query = Database::getConnexion()->prepare(
+                "DELETE FROM point_retrait WHERE id = :id"
+            );
+
+            return $query->execute(['id' => $id]);
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }

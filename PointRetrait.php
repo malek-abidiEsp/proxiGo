@@ -22,7 +22,7 @@ if ($user === null) {
     exit;
 }
 
-$pointRetraitController = new PointRetraitController($db);
+$pointRetraitController = new PointRetraitController();
 $action = $_GET['action'] ?? 'index';
 
 if ($action === 'index') {
@@ -56,11 +56,8 @@ $csrfToken = $authController->getCsrfToken();
     $adresse = trim($_POST['adresse'] ?? '');
     $horaires = trim($_POST['horaires'] ?? '');
 
-    $success = $pointRetraitController->store(
-        $nom,
-        $adresse,
-        $horaires
-    );
+    $pointRetrait = new PointRetrait($nom, $adresse, $horaires);
+    $success = $pointRetraitController->store($pointRetrait);
 
     $_SESSION['point_retrait_flash'] = [
         'type' => $success ? 'success' : 'error',
@@ -102,12 +99,8 @@ $csrfToken = $authController->getCsrfToken();
     $adresse = trim($_POST['adresse'] ?? '');
     $horaires = trim($_POST['horaires'] ?? '');
 
-    $success = $pointRetraitController->update(
-        $id,
-        $nom,
-        $adresse,
-        $horaires
-    );
+    $pointRetrait = new PointRetrait($nom, $adresse, $horaires);
+    $success = $pointRetraitController->update($pointRetrait, $id);
 
     $_SESSION['point_retrait_flash'] = [
         'type' => $success ? 'success' : 'error',
