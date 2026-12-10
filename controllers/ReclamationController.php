@@ -83,10 +83,8 @@ class ReclamationController {
     }
 
     public function answer(int $idReclamation, string $message): array {
-        $message = trim($message);
-        if ($message === '')
-            return ['ok' => false, 'errors' => ['message' => "La réponse ne peut pas être vide."]];
-
+        if (mb_strlen($message) < 3)
+            return ['ok' => false, 'errors' => ['message' => "La réponse doit contenir au moins 3 caractères."]];
         $rec = $this->model->findById($idReclamation);
         // Règle métier : pas de réponse sur une réclamation déjà traitée
         if (!$rec || $rec['statut'] === 'traitee')
@@ -100,4 +98,41 @@ class ReclamationController {
     public function close(int $id): void {
         $this->model->updateStatut($id, 'traitee');
     }
+        // ---------- CRUD réponse (Back Office) ----------
+        public function editReponse(int $idReponse, string $message): array {
+            $message = trim($message);
+            if (mb_strlen($message) < 3)
+                return ['ok' => false, 'errors' => ['message' => "La réponse doit contenir au moins 3 caractères."]];
+    
+            $rep = $this->reponseModel->findById($idReponse);
+            if (!$rep)
+                return ['ok' => false, 'errors' => ['message' => "Réponse introuvable."]];
+    
+            $rec = $this->model->findById((int) $rep['id_reclamation']);
+            // Règle métier : réponse non modifiable si la réclamation est traitée
+            if (!$rec || $rec['statut'] === 'traitee')
+                return ['ok' => false, 'errors' => ['statut' => "Réclamation déjà traitée."]];
+    
+            $this->reponseModel->update($idReponse, $message);
+            return ['ok' => true];
+        }
+    
+        public function removeReponse(int $idReponse): array {
+            $rep = $this->reponseModel->findById($idReponse);
+            if (!$rep)
+                return ['ok' => false, 'errors' => ['message' => "Réponse introuvable."]];
+    
+            $idRec = (int) $rep['id_reclamation'];
+            $rec = $this->model->findById($idRec);
+            if (!$rec || $rec['statut'] === 'traitee')
+                return ['ok' => false, 'errors' => ['statut' => "Réclamation déjà traitée."]];
+    
+            $this->reponseModel->delete($idReponse);
+    
+            // Règle métier : plus aucune réponse => la réclamation redevient "en attente"
+            if (count($this->reponseModel->findByReclamation($idRec)) === 0) {
+                $this->model->updateStatut($idRec, 'en attente');
+            }
+            return ['ok' => true];
+        }
 }

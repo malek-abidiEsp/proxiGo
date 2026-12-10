@@ -29,4 +29,9 @@ class Reponse {
         return $this->db->prepare("DELETE FROM reponse WHERE id=:id")
                         ->execute([':id' => $id]);
     }
+    public function findById(int $id): ?array {
+        $st = $this->db->prepare("SELECT * FROM reponse WHERE id = :id");
+        $st->execute([':id' => $id]);
+        return $st->fetch() ?: null;
+    }
 }
