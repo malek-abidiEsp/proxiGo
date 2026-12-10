@@ -52,11 +52,33 @@ ob_start();
                     <td><?= !empty($r['message']) ? htmlspecialchars($r['message'], ENT_QUOTES, 'UTF-8') : '—' ?></td>
                     <td class="actions-col">
                         <?php if ($statut !== 'traitee'): ?>
-                            <form method="POST" action="index.php?action=admin_reclamation_answer" class="inline answer-form">
+
+                            <?php if (!empty($r['id_reponse'])): ?>
+                                <!-- Modifier la réponse -->
+                                <form method="POST" action="index.php?action=admin_reponse_update" class="inline answer-form js-answer" novalidate>
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="id_reponse" value="<?= (int) $r['id_reponse'] ?>">
+                                    <input type="text" name="message" value="<?= htmlspecialchars($r['message'], ENT_QUOTES, 'UTF-8') ?>" class="answer-input">
+                                    <button type="submit" class="btn btn-sm btn-outline">Edit answer</button>
+                                    <small class="js-answer-error" style="color:#ff7373"></small>
+                                </form>
+
+                                <!-- Supprimer la réponse -->
+                                <form method="POST" action="index.php?action=admin_reponse_delete" class="inline"
+                                      data-confirm="Delete this answer?">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="id_reponse" value="<?= (int) $r['id_reponse'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete answer</button>
+                                </form>
+                            <?php endif; ?>
+
+                            <!-- Nouvelle réponse -->
+                            <form method="POST" action="index.php?action=admin_reclamation_answer" class="inline answer-form js-answer" novalidate>
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                                <input type="text" name="message" placeholder="Your answer" class="answer-input">
+                                <input type="text" name="message" placeholder="New answer" class="answer-input">
                                 <button type="submit" class="btn btn-sm btn-outline">Answer</button>
+                                <small class="js-answer-error" style="color:#ff7373"></small>
                             </form>
 
                             <form method="POST" action="index.php?action=admin_reclamation_close" class="inline"
@@ -108,6 +130,7 @@ ob_start();
 </style>
 
 <script src="assets/confirm.js"></script>
+<script src="assets/admin-reclamation.js"></script>
 
 <?php
 $content = ob_get_clean();

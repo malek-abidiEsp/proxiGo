@@ -551,7 +551,42 @@ switch ($action) {
         header('Location: index.php?action=admin_reclamations');
         exit;
 
-    default:
+        case 'admin_reponse_update':
+            AuthController::requireRole('admin');
+    
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+                die('Method not allowed.');
+            }
+    
+            $res = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
+            if ($res['ok']) {
+                setFlash('success', 'Réponse modifiée.');
+            } else {
+                setFlash('error', implode(' ', $res['errors']));
+            }
+    
+            header('Location: index.php?action=admin_reclamations');
+            exit;
+    
+        case 'admin_reponse_delete':
+            AuthController::requireRole('admin');
+    
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                http_response_code(405);
+                die('Method not allowed.');
+            }
+    
+            $res = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
+            if ($res['ok']) {
+                setFlash('success', 'Réponse supprimée.');
+            } else {
+                setFlash('error', implode(' ', $res['errors']));
+            }
+    
+            header('Location: index.php?action=admin_reclamations');
+            exit;
+        default:
         http_response_code(404);
         echo '404 - Page not found';
         break;
