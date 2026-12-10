@@ -24,9 +24,15 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/EvenementController.php';
+require_once __DIR__ . '/controllers/ParticipantController.php';
+require_once __DIR__ . '/models/Evenement.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
+
+$evenementController = new EvenementController();
+$participantController = new ParticipantController();
 
 function setFlash(string $type, string $message): void
 {
@@ -236,7 +242,135 @@ switch ($action) {
         require __DIR__ . '/views/admin_space.php';
         break;
 
+    case 'participants':
+        AuthController::requireRole('admin');
 
+        $user = $authController->findById((int) $_SESSION['user_id']);
+
+        if (!$user) {
+            $authController->logout();
+            header('Location: index.php?action=login');
+            exit;
+        }
+
+        $participants = $participantController->getAllParticipants();
+        $csrfToken = $authController->getCsrfToken();
+        $title = 'Participants';
+        $activePage = 'participants';
+
+        ob_start();
+        require __DIR__ . '/views/participants.php';
+        $content = ob_get_clean();
+
+        require __DIR__ . '/views/layout_admin.php';
+        break;
+
+
+case 'participant_update':
+    AuthController::requireAuth();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        die('Method not allowed.');
+    }
+
+    $role = $_SESSION['role'] ?? '';
+    $redirectUrl = $role === 'admin'
+        ? 'index.php?action=participants'
+        : 'index.php?action=my_events';
+
+    if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        setFlash('error', 'Invalid security token.');
+        header('Location: ' . $redirectUrl);
+        exit;
+    }
+
+    $id = filter_var($_POST['id_participant'] ?? null, FILTER_VALIDATE_INT);
+    $statut = $_POST['statut'] ?? '';
+    $presence = filter_var($_POST['presence'] ?? null, FILTER_VALIDATE_INT);
+    $userId = (int) $_SESSION['user_id'];
+
+    $participantData = $id && $id > 0
+        ? $participantController->getParticipantById($id)
+        : null;
+
+    $event = $participantData
+        ? $evenementController->getEvenementById((int) $participantData['id_evenement'])
+        : null;
+
+    $isOwner = $event && (int) $event['created_by'] === $userId;
+
+    if (!$participantData || !$event || ($role !== 'admin' && !$isOwner)) {
+        setFlash('error', 'You are not allowed to manage this participant.');
+    } elseif (
+        !in_array($statut, ['confirmee', 'annulee'], true) ||
+        !in_array($presence, [0, 1], true)
+    ) {
+        setFlash('error', 'Invalid participant information.');
+    } else {
+        $participant = new Participant(
+            (int) $participantData['id_evenement'],
+            (int) $participantData['id_user'],
+            $statut,
+            $presence
+        );
+
+        if ($participantController->updateParticipant($participant, $id, $userId, $role)) {
+            setFlash('success', 'Participant updated successfully.');
+        } else {
+            setFlash('error', 'Unable to update participant.');
+        }
+    }
+
+    if ($role === 'admin') {
+        header('Location: index.php?action=participants');
+    } elseif (!empty($participantData['id_evenement'])) {
+        header('Location: index.php?action=event_participants&id=' . (int) $participantData['id_evenement']);
+    } else {
+        header('Location: index.php?action=my_events');
+    }
+    exit;
+
+case 'participant_delete':
+    AuthController::requireAuth();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        die('Method not allowed.');
+    }
+
+    $role = $_SESSION['role'] ?? '';
+    $id = filter_var($_POST['id_participant'] ?? null, FILTER_VALIDATE_INT);
+    $userId = (int) $_SESSION['user_id'];
+
+    $participantData = $id && $id > 0
+        ? $participantController->getParticipantById($id)
+        : null;
+
+    $event = $participantData
+        ? $evenementController->getEvenementById((int) $participantData['id_evenement'])
+        : null;
+
+    $isOwner = $event && (int) $event['created_by'] === $userId;
+
+    if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        setFlash('error', 'Invalid security token.');
+    } elseif (!$participantData || !$event || ($role !== 'admin' && !$isOwner)) {
+        setFlash('error', 'You are not allowed to delete this participant.');
+    } elseif ($participantController->deleteParticipant($id, $userId, $role)) {
+        setFlash('success', 'Participant deleted successfully.');
+    } else {
+        setFlash('error', 'Unable to delete participant.');
+    }
+
+    if ($role === 'admin') {
+        header('Location: index.php?action=participants');
+    } elseif (!empty($participantData['id_evenement'])) {
+        header('Location: index.php?action=event_participants&id=' . (int) $participantData['id_evenement']);
+    } else {
+        header('Location: index.php?action=my_events');
+    }
+    exit;
 
 case 'admin_users':
     AuthController::requireRole('admin');
@@ -572,7 +706,585 @@ case 'mark_all_notifications_read':
 
     header('Location: index.php?action=notifications');
     exit;
+    case 'events':
+    $events = $evenementController->getPublishedEvenements();
+
+    $title = 'Événements | ProxiGo';
+    $csrfToken = $authController->getCsrfToken();
+
+    ob_start();
+    require __DIR__ . '/views/evenements.php';
+    $content = ob_get_clean();
+
+    require __DIR__ . '/views/layout.php';
+    break;
+    
+case 'event_create':
+    AuthController::requireAuth();
+
+    $userId = (int) $_SESSION['user_id'];
+    $user = $authController->findById($userId);
+
+    if (!$user) {
+        $authController->logout();
+        header('Location: index.php?action=login');
+        exit;
+    }
+
+    $errors = [];
+    $old = [];
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            $errors[] = 'Invalid security token. Please try again.';
+        } else {
+            $imagePath = null;
+
+            if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+                $file = $_FILES['image'];
+
+                if ($file['error'] !== UPLOAD_ERR_OK) {
+                    $errors[] = 'Image upload failed. Please try again.';
+                } elseif ($file['size'] > 5 * 1024 * 1024) {
+                    $errors[] = 'Image size must not exceed 5 MB.';
+                } else {
+                    $finfo = new finfo(FILEINFO_MIME_TYPE);
+                    $mimeType = $finfo->file($file['tmp_name']);
+
+                    $allowedTypes = [
+                        'image/jpeg' => 'jpg',
+                        'image/png' => 'png',
+                        'image/webp' => 'webp'
+                    ];
+
+                    if (
+                        !isset($allowedTypes[$mimeType]) ||
+                        getimagesize($file['tmp_name']) === false
+                    ) {
+                        $errors[] = 'Only valid JPG, PNG or WEBP images are allowed.';
+                    } else {
+                        $uploadDir = __DIR__ . '/assets/images/events';
+
+                        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                            $errors[] = 'Unable to create the image upload directory.';
+                        } else {
+                            $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+
+                            if (move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $filename)) {
+                                $imagePath = 'assets/images/events/' . $filename;
+                            } else {
+                                $errors[] = 'Unable to save the uploaded image.';
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (empty($errors)) {
+                $evenement = new Evenement(
+                    trim($_POST['titre'] ?? ''),
+                    trim($_POST['description'] ?? '') ?: null,
+                    $_POST['date_debut'] ?? '',
+                    $_POST['date_fin'] ?? '',
+                    trim($_POST['lieu'] ?? ''),
+                    trim($_POST['ville'] ?? '') ?: null,
+                    trim($_POST['categorie'] ?? ''),
+                    (int) ($_POST['capacite_max'] ?? 0),
+                    $imagePath,
+                    'brouillon',
+                    $userId,
+                    null
+                );
+
+                if ($evenementController->addEvenement($evenement, $userId)) {
+                    setFlash('success', 'Event created successfully. Waiting for admin approval.');
+                    header('Location: index.php?action=my_events');
+                    exit;
+                }
+
+                if ($imagePath !== null && file_exists(__DIR__ . '/' . $imagePath)) {
+                    unlink(__DIR__ . '/' . $imagePath);
+                }
+
+                $errors[] = 'Unable to create the event. Please check the information.';
+            }
+        }
+
+        $old = $_POST;
+    }
+
+    $csrfToken = $authController->getCsrfToken();
+    $title = 'Create Event | ProxiGo';
+
+    ob_start();
+    require __DIR__ . '/views/evenement_form.php';
+    $content = ob_get_clean();
+
+    require __DIR__ . '/views/layout.php';
+
+    break;
+
+    case 'my_events':
+        AuthController::requireAuth();
+
+$userId = (int) $_SESSION['user_id'];
+$csrfToken = $authController->getCsrfToken();
+
+if (($_SESSION['role'] ?? '') === 'admin') {
+    $events = $evenementController->getAllEvenements();
+} else {
+    $events = $evenementController->getEvenementsByUser($userId);
+}
+
+        $title = 'My Events | ProxiGo';
+
+        ob_start();
+        require __DIR__ . '/views/mes_evenements.php';
+        $content = ob_get_clean();
+
+        require __DIR__ . '/views/layout.php';
+        break;
+
+    case 'event_details':
+        $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$eventId || $eventId < 1) {
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $event = $evenementController->getEvenementById($eventId);
+
+        if (!$event) {
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $userId = (int) ($_SESSION['user_id'] ?? 0);
+        $role = $_SESSION['role'] ?? '';
+        $isOwner = $userId > 0 && (int) $event['created_by'] === $userId;
+        $isAdmin = $role === 'admin';
+
+        if ($event['statut'] !== 'publie' && !$isOwner && !$isAdmin) {
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $csrfToken = $authController->getCsrfToken();
+        $userRegistration = null;
+
+if ($userId > 0) {
+    $userParticipants = $participantController->getParticipantsByUser($userId);
+
+    foreach ($userParticipants as $participant) {
+        if (
+            (int) $participant['id_evenement'] === $eventId &&
+            $participant['statut'] === 'confirmee'
+        ) {
+            $userRegistration = $participant;
+            break;
+        }
+    }
+}
+
+require_once __DIR__ . '/services/WeatherService.php';
+
+$weather = null;
+
+$eventAddress = trim(
+    ($event['lieu'] ?? '') . ', ' . ($event['ville'] ?? '')
+);
+
+if ($eventAddress !== ',') {
+    $weather = WeatherService::getForecast(
+        $eventAddress,
+        $event['date_debut'] ?? ''
+    );
+}
+        $title = 'Event Details | ProxiGo';
+
+        ob_start();
+        require __DIR__ . '/views/evenement_details.php';
+        $content = ob_get_clean();
+        require_once __DIR__ . '/services/QrCodeService.php';
+
+$qrCode = QrCodeService::generate($eventId);
+
+        require __DIR__ . '/views/layout.php';
+        break;
+
+    
+case 'event_participants':
+    AuthController::requireAuth();
+
+    $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+    if (!$eventId || $eventId < 1) {
+        header('Location: index.php?action=my_events');
+        exit;
+    }
+
+    $event = $evenementController->getEvenementById($eventId);
+
+    if (!$event) {
+        header('Location: index.php?action=my_events');
+        exit;
+    }
+
+    $userId = (int) $_SESSION['user_id'];
+    $role = $_SESSION['role'] ?? '';
+    $isOwner = (int) $event['created_by'] === $userId;
+
+    if (!$isOwner && $role !== 'admin') {
+        http_response_code(403);
+        require __DIR__ . '/views/errors/403.php';
+        exit;
+    }
+
+    $participants = $participantController->getParticipantsByEvenement($eventId);
+    $csrfToken = $authController->getCsrfToken();
+    $title = 'Event Participants | ProxiGo';
+
+    ob_start();
+    require __DIR__ . '/views/event_participants.php';
+    $content = ob_get_clean();
+
+    require __DIR__ . '/views/layout.php';
+    break;
+
+    case 'event_edit':
+        AuthController::requireAuth();
+
+        $eventId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+        if (!$eventId || $eventId < 1) {
+            header('Location: index.php?action=my_events');
+            exit;
+        }
+
+        $event = $evenementController->getEvenementById($eventId);
+
+        $userId = (int) $_SESSION['user_id'];
+        $role = $_SESSION['role'] ?? '';
+        $isOwner = $event && (int) $event['created_by'] === $userId;
+
+        if (!$event || (!$isOwner && $role !== 'admin')) {
+            setFlash('error', 'You are not allowed to edit this event.');
+            header('Location: index.php?action=my_events');
+            exit;
+        }
+
+        $errors = [];
+        $old = [];
+        $csrfToken = $authController->getCsrfToken();
+        $title = 'Edit Event | ProxiGo';
+
+        ob_start();
+        require __DIR__ . '/views/evenement_form.php';
+        $content = ob_get_clean();
+
+        require __DIR__ . '/views/layout.php';
+        break;
+
+
+case 'event_update':
+    AuthController::requireAuth();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        die('Method not allowed.');
+    }
+
+    if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        setFlash('error', 'Invalid security token. Please try again.');
+        header('Location: index.php?action=my_events');
+        exit;
+    }
+
+    $eventId = filter_var($_POST['id_evenement'] ?? null, FILTER_VALIDATE_INT);
+    $userId = (int) $_SESSION['user_id'];
+    $role = $_SESSION['role'] ?? '';
+
+    $event = $eventId && $eventId > 0
+        ? $evenementController->getEvenementById($eventId)
+        : null;
+
+    $isOwner = $event && (int) $event['created_by'] === $userId;
+
+    if (!$event || (!$isOwner && $role !== 'admin')) {
+        setFlash('error', 'You are not allowed to edit this event.');
+        header('Location: index.php?action=my_events');
+        exit;
+    }
+
+    $errors = [];
+    $old = $_POST;
+    $imagePath = $event['image'];
+    $newImageUploaded = false;
+
+    if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $file = $_FILES['image'];
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = 'Image upload failed. Please try again.';
+        } elseif ($file['size'] > 5 * 1024 * 1024) {
+            $errors[] = 'Image size must not exceed 5 MB.';
+        } else {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mimeType = $finfo->file($file['tmp_name']);
+
+            $allowedTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp'
+            ];
+
+            if (
+                !isset($allowedTypes[$mimeType]) ||
+                getimagesize($file['tmp_name']) === false
+            ) {
+                $errors[] = 'Only valid JPG, PNG or WEBP images are allowed.';
+            } else {
+                $uploadDir = __DIR__ . '/assets/images/events';
+
+                if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+                    $errors[] = 'Unable to create the image upload directory.';
+                } else {
+                    $filename = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+
+                    if (move_uploaded_file($file['tmp_name'], $uploadDir . '/' . $filename)) {
+                        $imagePath = 'assets/images/events/' . $filename;
+                        $newImageUploaded = true;
+                    } else {
+                        $errors[] = 'Unable to save the uploaded image.';
+                    }
+                }
+            }
+        }
+    }
+
+    if (empty($errors)) {
+        $evenement = new Evenement(
+            trim($_POST['titre'] ?? ''),
+            trim($_POST['description'] ?? '') ?: null,
+            $_POST['date_debut'] ?? '',
+            $_POST['date_fin'] ?? '',
+            trim($_POST['lieu'] ?? ''),
+            trim($_POST['ville'] ?? '') ?: null,
+            trim($_POST['categorie'] ?? ''),
+            (int) ($_POST['capacite_max'] ?? 0),
+            $imagePath,
+            $event['statut'],
+            (int) $event['created_by'],
+            $event['id_commercant'] !== null ? (int) $event['id_commercant'] : null
+        );
+
+        if ($evenementController->updateEvenement($evenement, $eventId, $userId, $role)) {
+            if ($newImageUploaded && !empty($event['image'])) {
+                $uploadDir = realpath(__DIR__ . '/assets/images/events');
+                $oldImage = realpath(__DIR__ . '/' . $event['image']);
+
+                if (
+                    $uploadDir !== false &&
+                    $oldImage !== false &&
+                    strpos($oldImage, $uploadDir . DIRECTORY_SEPARATOR) === 0 &&
+                    is_file($oldImage)
+                ) {
+                    unlink($oldImage);
+                }
+            }
+
+            setFlash('success', 'Event updated successfully.');
+            header('Location: index.php?action=my_events');
+            exit;
+        }
+
+        if ($newImageUploaded && file_exists(__DIR__ . '/' . $imagePath)) {
+            unlink(__DIR__ . '/' . $imagePath);
+        }
+
+        $errors[] = 'Unable to update the event. Please check the information.';
+    } elseif ($newImageUploaded && file_exists(__DIR__ . '/' . $imagePath)) {
+        unlink(__DIR__ . '/' . $imagePath);
+    }
+
+    $csrfToken = $authController->getCsrfToken();
+    $title = 'Edit Event | ProxiGo';
+
+    ob_start();
+    require __DIR__ . '/views/evenement_form.php';
+    $content = ob_get_clean();
+
+    require __DIR__ . '/views/layout.php';
+    break;
+
+
+    case 'event_delete':
+        AuthController::requireAuth();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            setFlash('error', 'Invalid security token. Please try again.');
+            header('Location: index.php?action=my_events');
+            exit;
+        }
+
+        $eventId = filter_var($_POST['id_evenement'] ?? null, FILTER_VALIDATE_INT);
+
+        if (
+            !$eventId ||
+            $eventId < 1 ||
+            !$evenementController->deleteEvenement(
+                $eventId,
+                (int) $_SESSION['user_id'],
+                $_SESSION['role'] ?? ''
+            )
+        ) {
+            setFlash('error', 'Unable to delete the event.');
+        } else {
+            setFlash('success', 'Event deleted successfully.');
+        }
+
+        header('Location: index.php?action=my_events');
+        exit;
+
+
+    case 'participate':
+        AuthController::requireAuth();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            setFlash('error', 'Invalid security token. Please try again.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $eventId = filter_var(
+            $_POST['id_evenement'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$eventId || $eventId < 1) {
+            setFlash('error', 'Invalid event.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $participant = new Participant(
+            $eventId,
+            $userId,
+            'confirmee',
+            0
+        );
+
+        if ($participantController->addParticipant($participant, $userId)) {
+            setFlash('success', 'Your registration was successful.');
+        } else {
+            setFlash('error', 'Unable to register. The event may be full or unavailable.');
+        }
+
+        header('Location: index.php?action=event_details&id=' . $eventId);
+        exit;
+
+
+    
+    case 'publish_event':
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            setFlash('error', 'Invalid security token. Please try again.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $eventId = filter_var(
+            $_POST['id_evenement'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$eventId || $eventId < 1) {
+            setFlash('error', 'Invalid event.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        if ($evenementController->publishEvenement($eventId)) {
+            setFlash('success', 'Event published successfully.');
+        } else {
+            setFlash('error', 'Unable to publish this event.');
+        }
+
+        header('Location: index.php?action=my_events');
+        exit;
+    
+    case 'cancel_participation':
+        AuthController::requireAuth();
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        if (!$authController->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+            setFlash('error', 'Invalid security token. Please try again.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $userId = (int) $_SESSION['user_id'];
+        $eventId = filter_var(
+            $_POST['id_evenement'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        if (!$eventId || $eventId < 1) {
+            setFlash('error', 'Invalid event.');
+            header('Location: index.php?action=events');
+            exit;
+        }
+
+        $participants = $participantController->getParticipantsByUser($userId);
+        $registrationId = null;
+
+        foreach ($participants as $participant) {
+            if (
+                (int) $participant['id_evenement'] === $eventId &&
+                $participant['statut'] === 'confirmee'
+            ) {
+                $registrationId = (int) $participant['id'];
+                break;
+            }
+        }
+
+        if (
+            $registrationId &&
+            $participantController->cancelRegistration($registrationId, $userId)
+        ) {
+            setFlash('success', 'Your participation has been cancelled.');
+        } else {
+            setFlash('error', 'Unable to cancel your participation.');
+        }
+
+        header('Location: index.php?action=event_details&id=' . $eventId);
+        exit;
+
+
     default:
+
     http_response_code(404);
 
     $title = 'Page Not Found';

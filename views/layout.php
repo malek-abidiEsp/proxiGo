@@ -171,21 +171,27 @@ th {
     <div class="brand">
         <img src="assets/images/ProxiGo.png" alt="ProxiGo Logo">
     </div>
-    <div class="links">
-        <?php if (!empty($_SESSION['user_id'])): ?>
-            <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-                <a href="index.php?action=admin">Admin panel</a>
-            <?php else: ?>
-                <a href="index.php?action=dashboard">My space</a>
-                <a href="index.php?action=profile">Mon Profil</a>
-            <?php endif; ?>
-            <a href="index.php?action=notifications">Notifications</a>
-            <a href="index.php?action=logout" class="btn-primary">Log out</a>
+
+<div class="links">
+    <a href="index.php?action=events">Events</a>
+
+    <?php if (!empty($_SESSION['user_id'])): ?>
+        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+            <a href="index.php?action=admin">Admin panel</a>
         <?php else: ?>
-            <a href="index.php?action=login">Log in</a>
-            <a href="index.php?action=register" class="btn-primary">Sign up</a>
+            <a href="index.php?action=dashboard">My space</a>
+            <a href="index.php?action=profile">Mon Profil</a>
         <?php endif; ?>
-    </div>
+
+        <a href="index.php?action=my_events">My Events</a>
+        <a href="index.php?action=notifications">Notifications</a>
+        <a href="index.php?action=logout" class="btn-primary">Log out</a>
+    <?php else: ?>
+        <a href="index.php?action=login">Log in</a>
+        <a href="index.php?action=register" class="btn-primary">Sign up</a>
+    <?php endif; ?>
+</div>
+
 </nav>
 <?= $content ?>
 </body>

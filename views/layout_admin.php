@@ -596,6 +596,13 @@ select option {
                 <span class="icon">&#128101;</span> Users
             </a>
 
+            <a href="index.php?action=participants" class="<?= $activePage === 'participants' ? 'active' : '' ?>">
+    <span class="icon">&#128101;</span> Participants
+</a>
+<a href="index.php?action=events">
+    <span class="icon">&#128197;</span> Events
+</a>
+
             <a href="index.php?action=activity_logs" class="<?= $activePage === 'activity_logs' ? 'active' : '' ?>">
                 <span class="icon">&#128337;</span> Activity Logs
             </a>
