@@ -431,6 +431,10 @@ form.inline {
         <span class="icon">&#128101;</span> Users
     </a>
 
+    <a href="index.php?action=admin_orders" class="<?= $activePage === 'orders' ? 'active' : '' ?>">
+        <span class="icon">&#128722;</span> Commandes
+    </a>
+
     <a href="index.php?action=admin_reclamations" class="<?= $activePage === 'reclamations' ? 'active' : '' ?>">
         <span class="icon">&#9993;</span> Complaints
     </a>

@@ -233,6 +233,9 @@
                     <a href="index.php?action=dashboard">My space</a>
                     <a href="index.php?action=profile">Mon Profil</a>
                     <a href="index.php?action=reclamations">My complaints</a>
+                    <a href="index.php?action=catalogue">Catalogue</a>
+                    <a href="index.php?action=cart">Panier</a>
+                    <a href="index.php?action=orders">Mes commandes</a>
                 <?php endif; ?>
                 <a href="index.php?action=logout" class="btn-primary">Log out</a>
             <?php else: ?>
