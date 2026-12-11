@@ -7,6 +7,12 @@ class Database
 {
     private static $pdo = null;
 
+    // Alias utilise par les modeles produit/boutique et commande
+    public static function getConnection()
+    {
+        return self::getConnexion();
+    }
+
     public static function getConnexion()
     {
         if (!isset(self::$pdo)) {

@@ -54,10 +54,12 @@ header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-in
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/ReclamationController.php';
+require_once __DIR__ . '/controllers/CommandeController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
 $reclamationController = new ReclamationController();
+$commandeController = new CommandeController();
 
 function setFlash(string $type, string $message): void
 {
@@ -69,6 +71,19 @@ function popFlash(): ?array
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     return $flash;
+}
+
+// POST + CSRF obligatoires pour toute action qui modifie des donnees (module commandes)
+function requirePostWithCsrf(AuthController $auth): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        die('Method not allowed.');
+    }
+    if (!$auth->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        http_response_code(403);
+        die('Invalid CSRF token.');
+    }
 }
 
 $action = $_GET['action'] ?? 'home';
@@ -586,7 +601,176 @@ switch ($action) {
     
             header('Location: index.php?action=admin_reclamations');
             exit;
-        default:
+        // ================= Module 3 : Commandes et paiement =================
+    case 'catalogue':
+        AuthController::requireAuth();
+        $produits = $commandeController->catalogue();
+        $csrfToken = $authController->getCsrfToken();
+        $flash = popFlash();
+        require __DIR__ . '/views/front/catalogue.php';
+        break;
+
+    case 'cart':
+        AuthController::requireAuth();
+        $cart = $commandeController->cartDetails();
+        $csrfToken = $authController->getCsrfToken();
+        $flash = popFlash();
+        require __DIR__ . '/views/front/panier.php';
+        break;
+
+    case 'cart_add':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $res = $commandeController->addToCart((int) ($_POST['produit_id'] ?? 0), (int) ($_POST['qte'] ?? 1));
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Produit ajouté au panier.' : $res['errors'][0]);
+        header('Location: index.php?action=' . ($res['ok'] ? 'cart' : 'catalogue'));
+        exit;
+
+    case 'cart_update':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $res = $commandeController->updateCart((int) ($_POST['produit_id'] ?? 0), (int) ($_POST['qte'] ?? 0));
+        if (!$res['ok']) {
+            setFlash('error', $res['errors'][0]);
+        }
+        header('Location: index.php?action=cart');
+        exit;
+
+    case 'cart_remove':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $commandeController->removeFromCart((int) ($_POST['produit_id'] ?? 0));
+        header('Location: index.php?action=cart');
+        exit;
+
+    case 'checkout':
+        AuthController::requireAuth();
+
+        $cart = $commandeController->cartDetails();
+        if (!$cart['lignes']) {
+            setFlash('error', 'Votre panier est vide.');
+            header('Location: index.php?action=cart');
+            exit;
+        }
+
+        $errors = [];
+        $old = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            requirePostWithCsrf($authController);
+            $res = $commandeController->checkout((int) $_SESSION['user_id'], $_POST);
+
+            if ($res['ok']) {
+                setFlash('success', 'Commande #' . $res['id'] . ' enregistrée. Merci !');
+                header('Location: index.php?action=order_view&id=' . $res['id']);
+                exit;
+            }
+
+            $errors = $res['errors'];
+            // On ne reaffiche jamais numero de carte ni CVV
+            $old = array_intersect_key($_POST, array_flip(
+                ['adresse', 'telephone', 'methode', 'carte_titulaire', 'carte_expiration']
+            ));
+            $cart = $commandeController->cartDetails();
+        }
+
+        $csrfToken = $authController->getCsrfToken();
+        require __DIR__ . '/views/front/checkout.php';
+        break;
+
+    case 'orders':
+        AuthController::requireAuth();
+        $orders = $commandeController->myOrders((int) $_SESSION['user_id']);
+        $flash = popFlash();
+        require __DIR__ . '/views/front/mes_commandes.php';
+        break;
+
+    case 'order_view':
+        AuthController::requireAuth();
+        $order = $commandeController->getOrderFor((int) ($_GET['id'] ?? 0), (int) $_SESSION['user_id']);
+        if (!$order) {
+            http_response_code(404);
+            echo '404 - Commande introuvable';
+            break;
+        }
+        $csrfToken = $authController->getCsrfToken();
+        $flash = popFlash();
+        require __DIR__ . '/views/front/commande_detail.php';
+        break;
+
+    case 'order_cancel':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $isAdmin = AuthController::hasRole('admin');
+        $res = $commandeController->cancel((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id'], $isAdmin);
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Commande annulée.' : $res['errors'][0]);
+        header('Location: index.php?action=' . ($isAdmin ? 'admin_orders' : 'order_view&id=' . (int) ($_POST['id'] ?? 0)));
+        exit;
+
+    case 'order_pay':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $oid = (int) ($_POST['id'] ?? 0);
+        $res = $commandeController->payOrder($oid, (int) $_SESSION['user_id']);
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Paiement confirmé. Merci !' : $res['errors'][0]);
+        header('Location: index.php?action=order_view&id=' . $oid);
+        exit;
+
+    case 'order_edit':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $isAdmin = AuthController::hasRole('admin');
+        $oid = (int) ($_POST['id'] ?? 0);
+        $res = $commandeController->updateContact($oid, (int) $_SESSION['user_id'], $isAdmin, $_POST);
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Commande mise à jour.' : $res['errors'][0]);
+        header('Location: index.php?action=' . ($isAdmin ? 'admin_order_view' : 'order_view') . '&id=' . $oid);
+        exit;
+
+    case 'order_delete':
+        AuthController::requireAuth();
+        requirePostWithCsrf($authController);
+        $isAdmin = AuthController::hasRole('admin');
+        $res = $commandeController->deleteOrder((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id'], $isAdmin);
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Commande supprimée.' : $res['errors'][0]);
+        header('Location: index.php?action=' . ($isAdmin ? 'admin_orders' : 'orders'));
+        exit;
+
+    case 'admin_orders':
+        AuthController::requireRole('admin');
+        $q = trim((string) ($_GET['q'] ?? ''));
+        $statutFiltre = (string) ($_GET['statut'] ?? '');
+        $list = $commandeController->adminList($q, $statutFiltre, (int) ($_GET['page'] ?? 1));
+        $stats = $commandeController->stats();
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $csrfToken = $authController->getCsrfToken();
+        $flash = popFlash();
+        require __DIR__ . '/views/back/commandes.php';
+        break;
+
+    case 'admin_order_view':
+        AuthController::requireRole('admin');
+        $order = $commandeController->getOrderFor((int) ($_GET['id'] ?? 0), (int) $_SESSION['user_id'], true);
+        if (!$order) {
+            setFlash('error', 'Commande introuvable.');
+            header('Location: index.php?action=admin_orders');
+            exit;
+        }
+        $backUrl = 'index.php?action=admin_orders';
+        $backLabel = 'Toutes les commandes';
+        $csrfToken = $authController->getCsrfToken();
+        $flash = popFlash();
+        require __DIR__ . '/views/front/commande_detail.php';
+        break;
+
+    case 'admin_order_status':
+        AuthController::requireRole('admin');
+        requirePostWithCsrf($authController);
+        $res = $commandeController->changeStatus((int) ($_POST['id'] ?? 0), (string) ($_POST['statut'] ?? ''));
+        setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Statut mis à jour.' : $res['errors'][0]);
+        header('Location: index.php?action=admin_orders');
+        exit;
+
+    default:
         http_response_code(404);
         echo '404 - Page not found';
         break;
