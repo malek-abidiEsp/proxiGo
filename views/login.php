@@ -30,7 +30,13 @@ ob_start();
         <label for="password">Password</label>
 <input type="password" id="password" name="password"
        autocomplete="new-password"
-       placeholder="Enter your password">        <button type="submit" style="width: 100%; margin-top: 18px;">Log in</button>
+       placeholder="Enter your password">        <div style="text-align: right; margin-top: 10px;">
+            <a href="index.php?action=forgot_password" style="color: #40e0d0; font-size: 14px;">
+                Forgot Password?
+            </a>
+        </div>
+
+        <button type="submit" style="width: 100%; margin-top: 18px;">Log in</button>
     </form>
 
     <script src="assets/login-validation.js"></script>

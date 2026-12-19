@@ -8,7 +8,7 @@ $pictureUrl = $profilePicture
     : null;
 ?>
 
-<div class="container wide" style="max-width: 1000px; margin: 55px auto; padding: 40px;">
+<div class="container wide" style="width: calc(100% - 60px); max-width: 1400px; margin: 55px auto; padding: 40px;">
 
     <div style="margin-bottom: 35px;">
         <p style="color: #40e0d0; font-weight: 600; margin-bottom: 10px;">PROXIGO ACCOUNT</p>

@@ -509,4 +509,71 @@ public function uploadProfilePicture(
             ? []
             : ["An error occurred while deleting the user."];
     }
+    // ==============================================================
+    // NOTIFICATIONS
+    // ==============================================================
+
+    public function getNotifications(int $userId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM user_notifications
+             WHERE user_id = :user_id
+             ORDER BY created_at DESC, id DESC
+             LIMIT 100'
+        );
+
+        $stmt->execute(['user_id' => $userId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countUnreadNotifications(int $userId): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) FROM user_notifications
+             WHERE user_id = :user_id AND is_read = 0'
+        );
+
+        $stmt->execute(['user_id' => $userId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function markNotificationAsRead(
+        int $notificationId,
+        int $userId,
+        array $post
+    ): bool {
+        if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE user_notifications
+             SET is_read = 1, read_at = NOW()
+             WHERE id = :id AND user_id = :user_id'
+        );
+
+        return $stmt->execute([
+            'id' => $notificationId,
+            'user_id' => $userId
+        ]);
+    }
+
+    public function markAllNotificationsAsRead(
+        int $userId,
+        array $post
+    ): bool {
+        if (!$this->auth->verifyCsrfToken($post['csrf_token'] ?? null)) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE user_notifications
+             SET is_read = 1, read_at = NOW()
+             WHERE user_id = :user_id AND is_read = 0'
+        );
+
+        return $stmt->execute(['user_id' => $userId]);
+    }
 }
