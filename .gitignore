@@ -1,5 +1,0 @@
-.env
-config/local.php
-
-# User profile pictures
-/assets/uploads/profiles/*
