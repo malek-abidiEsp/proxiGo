@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Harissa">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="510" rx="230" ry="22" fill="#1b0f5c" opacity=".28"/>
+
+<rect x="285" y="230" width="230" height="260" rx="34" fill="#fff" opacity=".95"/>
+<rect x="297" y="250" width="206" height="228" rx="26" fill="#E24B4A"/>
+<rect x="270" y="190" width="260" height="54" rx="16" fill="#1b0f5c" opacity=".85"/>
+<rect x="320" y="320" width="160" height="110" rx="16" fill="#fff"/>
+<path d="M360 345c40-20 70 5 60 40-10 30-30 30-50 40" stroke="#E24B4A" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M368 345c4-14 14-20 24-18" stroke="#3B6D11" stroke-width="8" fill="none" stroke-linecap="round"/>
+<path d="M600 440c30-60 10-110-40-130 20 40 5 90-30 130z" fill="#E24B4A"/><path d="M560 310c8-14 20-18 32-14" stroke="#97C459" stroke-width="9" fill="none" stroke-linecap="round"/>
+</svg>

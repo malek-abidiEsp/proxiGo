@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Épicerie">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="500" rx="210" ry="22" fill="#1b0f5c" opacity=".25"/>
+
+<rect x="300" y="190" width="90" height="290" rx="26" fill="url(#gl)"/>
+<rect x="326" y="140" width="38" height="62" rx="8" fill="#fff"/>
+<rect x="318" y="120" width="54" height="30" rx="8" fill="#1b0f5c" opacity=".75"/>
+<rect x="312" y="270" width="66" height="110" rx="10" fill="#937AFF"/>
+<circle cx="345" cy="325" r="16" fill="#fff"/>
+<rect x="430" y="270" width="150" height="210" rx="30" fill="url(#gl)"/>
+<rect x="420" y="236" width="170" height="46" rx="14" fill="#1b0f5c" opacity=".75"/>
+<rect x="450" y="320" width="110" height="100" rx="14" fill="#937AFF"/>
+<path d="M485 370h40M505 350v40" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+</svg>

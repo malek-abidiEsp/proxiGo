@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Boissons">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="500" rx="210" ry="22" fill="#1b0f5c" opacity=".25"/>
+
+<path d="M290 190h220l-26 290c-2 18-16 30-34 30H350c-18 0-32-12-34-30z" fill="url(#gl)"/>
+<path d="M300 280h200l-14 160c-2 18-16 30-34 30H348c-18 0-32-12-34-30z" fill="#937AFF"/>
+<path d="M300 280h200" stroke="#fff" stroke-width="10" opacity=".8"/>
+<path d="M440 190l60-90" stroke="#1b0f5c" stroke-width="14" stroke-linecap="round" opacity=".8"/>
+<circle cx="360" cy="360" r="14" fill="#fff" opacity=".8"/><circle cx="420" cy="400" r="10" fill="#fff" opacity=".8"/><circle cx="395" cy="330" r="8" fill="#fff" opacity=".8"/>
+</svg>
