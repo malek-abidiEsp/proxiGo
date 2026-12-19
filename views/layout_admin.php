@@ -1,5 +1,5 @@
-﻿
-<?php
+﻿<?php
+
 $activePage = $activePage ?? 'dashboard';
 ?>
 <!DOCTYPE html>
@@ -7,36 +7,44 @@ $activePage = $activePage ?? 'dashboard';
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= htmlspecialchars($title ?? 'Admin Panel - ProxiGo', ENT_QUOTES, 'UTF-8') ?></title>
+<title><?= htmlspecialchars($title ?? 'ProxiGo Admin', ENT_QUOTES, 'UTF-8') ?></title>
+
 <link rel="stylesheet" href="assets/CSS/automark.css">
 <link rel="stylesheet" href="assets/CSS/automark-theme.css">
-    <link rel="stylesheet" href="assets/CSS/proxigo-responsive.css">
+
 <style>
 :root {
-    --sidebar-bg: #0b0c17;
-    --sidebar-hover: #171528;
-    --sidebar-text: #a5a0b5;
-    --accent: #937aff;
-    --turquoise: #40e0d0;
-    --bg: #03010e;
-    --card-bg: #0b0c17;
-    --border: #202128;
-    --text: #e5e5e5;
-    --text-light: #817e84;
-    --red: #ff7777;
-    --green: #79d99b;
-    --radius: 14px;
+    --admin-bg: #030817;
+    --admin-panel: rgba(16, 29, 53, .72);
+    --admin-panel-hover: rgba(27, 46, 76, .88);
+    --admin-border: rgba(148, 179, 211, .14);
+    --admin-text: #e6edf8;
+    --admin-muted: #91a3bd;
+    --admin-cyan: #45e6dc;
+    --admin-purple: #937aff;
+    --admin-red: #ff657d;
+    --admin-green: #45dfb0;
+    --admin-radius: 17px;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    min-height: 100%;
+    background: var(--admin-bg);
+}
+
 body {
+    min-height: 100vh;
     margin: 0;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
+    color: var(--admin-text);
+    font-family: 'Inter Tight', 'Segoe UI', sans-serif;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(48, 95, 155, .22), transparent 38%),
+        radial-gradient(ellipse at 85% 90%, rgba(85, 54, 170, .16), transparent 40%),
+        linear-gradient(135deg, #050b19, #071326 55%, #080b1b);
 }
 
 .admin-wrapper {
@@ -45,35 +53,50 @@ body {
 }
 
 .sidebar {
-    width: 245px;
-    flex-shrink: 0;
-    background: var(--sidebar-bg);
-    color: var(--sidebar-text);
+    width: 255px;
+    min-width: 255px;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding: 24px 0;
-    border-right: 1px solid var(--border);
+    padding: 25px 15px 18px;
+    background: rgba(5, 13, 29, .88);
+    border-right: 1px solid var(--admin-border);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
 }
 
 .sidebar .brand {
+    min-height: 65px;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 0 24px 25px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 22px;
+    padding: 0 12px 22px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid var(--admin-border);
+    color: #fff;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.5px;
 }
 
 .sidebar .brand img {
-    width: 125px;
-    height: auto;
+    width: 43px;
+    height: 43px;
     object-fit: contain;
 }
 
-.sidebar .brand span {
-    color: var(--turquoise);
-    font-size: 13px;
-    font-weight: 700;
+.sidebar .brand .brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sidebar .brand small {
+    color: var(--admin-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
 }
 
 .sidebar nav {
@@ -85,61 +108,70 @@ body {
 .sidebar nav a {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 24px;
-    color: var(--sidebar-text);
+    gap: 13px;
+    min-height: 45px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    color: var(--admin-muted);
     text-decoration: none;
-    font-size: 14px;
-    border-left: 3px solid transparent;
-    transition: all .2s ease;
-}
-
-.sidebar nav a:hover {
-    background: var(--sidebar-hover);
-    color: #fff;
-}
-
-.sidebar nav a.active {
-    background: var(--sidebar-hover);
-    color: var(--turquoise);
-    border-left-color: var(--turquoise);
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s ease;
 }
 
 .sidebar nav a .icon {
-    font-size: 17px;
-    width: 20px;
+    width: 21px;
     text-align: center;
+    font-size: 16px;
+}
+
+.sidebar nav a:hover {
+    color: #fff;
+    background: rgba(69, 230, 220, .07);
+    border-color: rgba(69, 230, 220, .12);
+    transform: translateX(2px);
+}
+
+.sidebar nav a.active {
+    color: var(--admin-cyan);
+    background: linear-gradient(100deg, rgba(69, 230, 220, .13), rgba(69, 230, 220, .035));
+    border-color: rgba(69, 230, 220, .19);
+    box-shadow: inset 3px 0 0 var(--admin-cyan);
 }
 
 .sidebar-footer {
     margin-top: auto;
-    padding: 20px 24px 0;
-    border-top: 1px solid var(--border);
+    padding: 20px 12px 0;
+    border-top: 1px solid var(--admin-border);
 }
 
 .sidebar-footer .who {
-    font-size: 14px;
     color: #fff;
+    font-size: 14px;
+    font-weight: 700;
     margin-bottom: 5px;
 }
 
 .sidebar-footer .role-tag {
-    font-size: 11px;
-    color: var(--turquoise);
+    color: var(--admin-cyan);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
     text-transform: uppercase;
-    letter-spacing: .7px;
 }
 
 .sidebar-footer a.logout {
     display: inline-block;
-    margin-top: 15px;
-    font-size: 13px;
-    color: var(--sidebar-text);
+    margin-top: 17px;
+    color: var(--admin-muted);
+    font-size: 12px;
     text-decoration: none;
+    transition: .2s;
 }
 
 .sidebar-footer a.logout:hover {
-    color: var(--red);
+    color: var(--admin-red);
 }
 
 .main {
@@ -150,85 +182,110 @@ body {
 }
 
 .topbar {
-    background: rgba(11, 12, 23, .95);
-    border-bottom: 1px solid var(--border);
-    padding: 20px 32px;
+    min-height: 76px;
+    padding: 18px 34px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 15px;
+    background: rgba(9, 19, 37, .58);
+    border-bottom: 1px solid var(--admin-border);
+    backdrop-filter: blur(18px);
 }
 
 .topbar h1 {
-    font-size: 21px;
     margin: 0;
+    color: #f4f7ff;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -.4px;
 }
 
 .topbar .env-tag {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--turquoise);
-    background: rgba(64, 224, 208, .1);
-    border: 1px solid rgba(64, 224, 208, .25);
     padding: 7px 13px;
-    border-radius: 20px;
-    letter-spacing: .5px;
+    color: var(--admin-cyan);
+    background: rgba(69, 230, 220, .09);
+    border: 1px solid rgba(69, 230, 220, .2);
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
 }
 
 .content {
-    padding: 32px;
+    width: 100%;
+    padding: 30px 34px;
 }
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    margin-bottom: 28px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.stat-card,
+.card,
+.form-card {
+    color: var(--admin-text);
+    background: linear-gradient(135deg, rgba(22, 39, 67, .78), rgba(12, 24, 45, .76));
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, .13);
+    backdrop-filter: blur(16px);
 }
 
 .stat-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 22px;
+    min-height: 112px;
+    padding: 21px;
+    transition: .2s ease;
+}
+
+.stat-card:hover {
+    border-color: rgba(69, 230, 220, .28);
+    transform: translateY(-2px);
 }
 
 .stat-card .label {
-    font-size: 13px;
-    color: var(--text-light);
+    color: var(--admin-muted);
+    font-size: 11px;
+    font-weight: 600;
 }
 
 .stat-card .value {
-    font-size: 26px;
-    font-weight: 700;
-    margin-top: 8px;
+    margin-top: 10px;
+    color: #fff;
+    font-size: 27px;
+    font-weight: 800;
 }
 
 .stat-card .value.accent {
-    color: var(--turquoise);
+    color: var(--admin-cyan);
 }
 
 .stat-card .value.red {
-    color: var(--red);
+    color: var(--admin-red);
 }
 
-.card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+.card,
+.form-card {
     padding: 24px;
-    overflow-x: auto;
+    margin-bottom: 22px;
 }
 
 .card h2 {
-    font-size: 19px;
-    margin: 0 0 16px;
+    margin: 0 0 17px;
+    color: #f4f7ff;
+    font-size: 17px;
+    font-weight: 750;
 }
 
 .card-head {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
 }
 
 .card-head h2 {
@@ -238,21 +295,35 @@ body {
 table {
     width: 100%;
     border-collapse: collapse;
+    color: var(--admin-text);
 }
 
-th, td {
+th,
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(148, 179, 211, .11);
     text-align: left;
-    padding: 13px 10px;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
+    font-size: 12px;
 }
 
 th {
-    color: var(--turquoise);
-    font-weight: 600;
-    font-size: 12px;
+    color: #91a3bd;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
     text-transform: uppercase;
-    letter-spacing: .4px;
+}
+
+td {
+    color: #d9e3f2;
+}
+
+tbody tr {
+    transition: .18s ease;
+}
+
+tbody tr:hover {
+    background: rgba(69, 230, 220, .035);
 }
 
 tr:last-child td {
@@ -261,61 +332,73 @@ tr:last-child td {
 
 .badge {
     display: inline-block;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
 }
 
 .badge-admin {
-    background: #351818;
-    color: var(--red);
+    color: #ff9eae;
+    background: rgba(255, 101, 125, .13);
 }
 
 .badge-user {
-    background: #252044;
-    color: #b5a3ff;
+    color: #8ecaff;
+    background: rgba(87, 164, 255, .13);
 }
 
 .btn {
-    display: inline-block;
-    padding: 9px 16px;
-    background: var(--accent);
-    color: #fff;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 16px;
+    color: #06131e;
+    background: var(--admin-cyan);
+    border: 1px solid var(--admin-cyan);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
     text-decoration: none;
     cursor: pointer;
-    transition: all .2s ease;
+    transition: .2s ease;
 }
 
 .btn:hover {
-    background: #4d36d0;
+    color: #06131e;
+    background: #83fff3;
+    border-color: #83fff3;
+    transform: translateY(-1px);
 }
 
 .btn-sm {
-    padding: 5px 12px;
-    font-size: 13px;
+    padding: 7px 11px;
+    font-size: 11px;
 }
 
 .btn-outline {
-    background: transparent;
-    color: var(--turquoise);
-    border-color: var(--turquoise);
+    color: var(--admin-text);
+    background: rgba(255, 255, 255, .035);
+    border-color: var(--admin-border);
 }
 
 .btn-outline:hover {
-    background: rgba(64, 224, 208, .1);
+    color: var(--admin-cyan);
+    background: rgba(69, 230, 220, .08);
+    border-color: rgba(69, 230, 220, .3);
 }
 
 .btn-danger {
-    background: #a92c39;
-    border-color: #a92c39;
+    color: #fff;
+    background: #d94d69;
+    border-color: #d94d69;
 }
 
 .btn-danger:hover {
-    background: #7f1d2d;
+    color: #fff;
+    background: #f05b78;
+    border-color: #f05b78;
 }
 
 .actions {
@@ -327,122 +410,223 @@ form.inline {
 }
 
 .alert {
-    padding: 12px 15px;
-    border-radius: 8px;
-    font-size: 14px;
+    padding: 13px 16px;
     margin-bottom: 18px;
+    border-radius: 10px;
+    font-size: 13px;
 }
 
 .alert-error {
-    background: #351818;
-    color: var(--red);
-    border: 1px solid #572525;
+    color: #ff9eae;
+    background: rgba(255, 101, 125, .1);
+    border: 1px solid rgba(255, 101, 125, .23);
 }
 
 .alert-success {
-    background: #153322;
-    color: var(--green);
-    border: 1px solid #245638;
+    color: #73eac1;
+    background: rgba(69, 223, 176, .09);
+    border: 1px solid rgba(69, 223, 176, .2);
 }
 
 .form-card {
-    max-width: 520px;
+    max-width: 650px;
 }
 
 .form-card label {
     display: block;
-    font-size: 13px;
-    color: var(--text-light);
-    margin: 14px 0 6px;
+    margin: 15px 0 7px;
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 650;
 }
 
 .form-card input[type=text],
 .form-card input[type=email],
 .form-card input[type=password],
-.form-card select {
+.form-card input[type=number],
+.form-card input[type=tel],
+.form-card input[type=date],
+.form-card textarea,
+.form-card select,
+.content input[type=text],
+.content input[type=email],
+.content input[type=password],
+.content input[type=number],
+.content input[type=tel],
+.content input[type=date],
+.content textarea,
+.content select {
     width: 100%;
-    padding: 11px 12px;
-    background: #040404;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 14px;
+    padding: 11px 13px;
+    color: #edf5ff;
+    background: rgba(3, 10, 24, .65);
+    border: 1px solid rgba(148, 179, 211, .2);
+    border-radius: 9px;
+    outline: none;
+    font: inherit;
+    font-size: 13px;
 }
 
 .form-card input:focus,
-.form-card select:focus {
-    outline: none;
-    border-color: var(--accent);
+.form-card select:focus,
+.form-card textarea:focus,
+.content input:focus,
+.content select:focus,
+.content textarea:focus {
+    border-color: var(--admin-cyan);
+    box-shadow: 0 0 0 3px rgba(69, 230, 220, .08);
+}
+
+select option {
+    color: #edf5ff;
+    background: #101d35;
 }
 
 .form-actions {
-    margin-top: 22px;
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
+    margin-top: 22px;
 }
 
-@media (max-width: 750px) {
+.content a:not(.btn) {
+    transition: color .2s;
+}
+
+.content ::placeholder {
+    color: #71839e;
+}
+
+.content img {
+    max-width: 100%;
+}
+
+@media (max-width: 850px) {
+    .sidebar {
+        width: 215px;
+        min-width: 215px;
+    }
+
+    .content {
+        padding: 22px 18px;
+    }
+
+    .topbar {
+        padding: 16px 20px;
+    }
+}
+
+@media (max-width: 650px) {
     .admin-wrapper {
         flex-direction: column;
     }
 
     .sidebar {
         width: 100%;
-        padding: 15px 0;
+        min-width: 0;
+        min-height: auto;
+        padding: 12px;
     }
 
     .sidebar .brand {
-        padding-bottom: 15px;
+        min-height: 50px;
+        margin-bottom: 10px;
+        padding-bottom: 12px;
     }
 
     .sidebar nav {
-        flex-direction: row;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
     }
 
     .sidebar nav a {
-        padding: 10px 15px;
+        padding: 9px;
+        font-size: 11px;
     }
 
     .sidebar-footer {
-        margin-top: 15px;
-    }
-
-    .topbar {
-        padding: 16px 20px;
+        margin-top: 12px;
     }
 
     .content {
-        padding: 20px;
+        padding: 17px 12px;
+        overflow-x: auto;
+    }
+
+    .topbar {
+        min-height: 62px;
+        padding: 13px 15px;
+    }
+
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .card {
+        overflow-x: auto;
+        padding: 16px;
+    }
+
+    table {
+        min-width: 600px;
     }
 }
 </style>
 </head>
+
 <body>
 <div class="admin-wrapper">
+
     <aside class="sidebar">
         <div class="brand">
-            <img src="assets/images/ProxiGo.png" alt="ProxiGo Logo">
-            <span>ADMIN</span>
+            <img src="assets/images/ProxiGo.png" alt="ProxiGo">
+            <div class="brand-text">
+                ProxiGo
+                <small>Administration</small>
+            </div>
         </div>
 
         <nav>
-    <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
-        <span class="icon">&#128101;</span> Users
-    </a>
+            <a href="index.php?action=admin" class="<?= $activePage === 'dashboard' ? 'active' : '' ?>">
+                <span class="icon">&#9632;</span> Dashboard
+            </a>
 
-    <a href="index.php?action=admin_reclamations" class="<?= $activePage === 'reclamations' ? 'active' : '' ?>">
-        <span class="icon">&#9993;</span> Complaints
-    </a>
+            <a href="index.php?action=admin_users" class="<?= $activePage === 'users' ? 'active' : '' ?>">
+                <span class="icon">&#128101;</span> Users
+            </a>
 
-    <a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
-        <span class="icon">&#9881;</span> Roles
-    </a>
+            <a href="index.php?action=participants" class="<?= $activePage === 'participants' ? 'active' : '' ?>">
+    <span class="icon">&#128101;</span> Participants
+</a>
+<a href="index.php?action=events">
+    <span class="icon">&#128197;</span> Events
+</a>
 
-    <a href="index.php?action=dashboard">
-        <span class="icon">&#8617;</span> Back to frontoffice
-    </a>
-</nav>
+            <a href="index.php?action=activity_logs" class="<?= $activePage === 'activity_logs' ? 'active' : '' ?>">
+                <span class="icon">&#128337;</span> Activity Logs
+            </a>
+
+            <a href="index.php?action=notifications" class="<?= $activePage === 'notifications' ? 'active' : '' ?>">
+                <span class="icon">&#128276;</span> Notifications
+            </a>
+
+            <a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
+                <span class="icon">&#9881;</span> Roles
+            </a>
+
+            <a href="Livreur.php" class="<?= $activePage === 'livreurs' ? 'active' : '' ?>">
+                <span class="icon">&#128666;</span> Delivery Persons
+            </a>
+
+            <a href="PointRetrait.php" class="<?= $activePage === 'point_retrait' ? 'active' : '' ?>">
+                <span class="icon">&#128205;</span> Pickup Points
+            </a>
+
+            <a href="index.php?action=dashboard">
+                <span class="icon">&#8617;</span> Back to frontoffice
+            </a>
+        </nav>
 
         <div class="sidebar-footer">
             <div class="who"><?= htmlspecialchars($user->getUsername(), ENT_QUOTES, 'UTF-8') ?></div>
@@ -454,14 +638,16 @@ form.inline {
     <div class="main">
         <div class="topbar">
             <h1><?= htmlspecialchars($title ?? 'Admin Panel', ENT_QUOTES, 'UTF-8') ?></h1>
-            <span class="env-tag">BACKOFFICE</span>
+            <span class="env-tag">PROXIGO BACKOFFICE</span>
         </div>
 
         <div class="content">
             <?= $content ?>
         </div>
     </div>
+
 </div>
+<script src="assets/global-validation.js" defer></script>
 </body>
 </html>
 
