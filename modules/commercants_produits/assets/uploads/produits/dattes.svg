@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Dattes Deglet Nour">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="510" rx="230" ry="22" fill="#1b0f5c" opacity=".28"/>
+
+<path d="M190 330h420c0 110-90 170-210 170S190 440 190 330z" fill="url(#gl)"/>
+<rect x="170" y="308" width="460" height="40" rx="20" fill="#fff"/>
+<g fill="#7A4A2B"><ellipse cx="270" cy="285" rx="52" ry="30" transform="rotate(-18 270 285)"/><ellipse cx="380" cy="262" rx="52" ry="30" transform="rotate(8 380 262)"/><ellipse cx="495" cy="280" rx="52" ry="30" transform="rotate(22 495 280)"/><ellipse cx="330" cy="225" rx="50" ry="28" transform="rotate(-32 330 225)"/><ellipse cx="440" cy="218" rx="50" ry="28" transform="rotate(30 440 218)"/></g>
+<g fill="#A0693E" opacity=".7"><ellipse cx="258" cy="276" rx="22" ry="8" transform="rotate(-18 258 276)"/><ellipse cx="368" cy="253" rx="22" ry="8" transform="rotate(8 368 253)"/><ellipse cx="483" cy="271" rx="22" ry="8" transform="rotate(22 483 271)"/></g>
+<path d="M640 150c40 30 70 80 70 150M640 150c-10 40-5 90 25 130M640 150c60-5 110 20 130 60" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>
+</svg>
