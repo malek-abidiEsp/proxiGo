@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Baklawa">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="510" rx="230" ry="22" fill="#1b0f5c" opacity=".28"/>
+
+<rect x="170" y="330" width="460" height="150" rx="22" fill="#fff" opacity=".95"/>
+<rect x="190" y="305" width="420" height="40" rx="14" fill="#E4DCFF"/>
+<g transform="translate(0,0)">
+<path d="M220 300l70-70 70 70-70 70z" fill="#E8B04A"/><path d="M360 300l70-70 70 70-70 70z" fill="#D9A03E"/><path d="M500 300l70-70 70 70-70 70z" fill="#E8B04A"/>
+<path d="M290 370l70-70 70 70-70 70z" fill="#D9A03E"/><path d="M430 370l70-70 70 70-70 70z" fill="#E8B04A"/></g>
+<g fill="#7FB03A"><circle cx="290" cy="300" r="14"/><circle cx="430" cy="300" r="14"/><circle cx="570" cy="300" r="14"/><circle cx="360" cy="370" r="14"/><circle cx="500" cy="370" r="14"/></g>
+<g stroke="#B8761F" stroke-width="5" opacity=".6" stroke-linecap="round"><path d="M250 270l40 40M320 270l40 40M390 270l40 40M460 270l40 40M530 270l40 40"/></g>
+<rect x="170" y="440" width="460" height="40" rx="14" fill="#937AFF" opacity=".9"/>
+<text x="400" y="468" font-family="Urbanist,Arial,sans-serif" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">x 12</text>
+</svg>

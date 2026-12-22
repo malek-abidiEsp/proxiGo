@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Crème hydratante">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#937AFF"/><stop offset="1" stop-color="#4D36D0"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#bg)"/>
+<circle cx="130" cy="110" r="150" fill="#fff" opacity=".07"/>
+<circle cx="700" cy="520" r="190" fill="#fff" opacity=".07"/>
+<circle cx="680" cy="90" r="40" fill="#fff" opacity=".12"/>
+<circle cx="110" cy="500" r="26" fill="#fff" opacity=".12"/>
+<ellipse cx="400" cy="510" rx="230" ry="22" fill="#1b0f5c" opacity=".28"/>
+
+<rect x="260" y="290" width="280" height="200" rx="40" fill="url(#gl)"/>
+<rect x="240" y="220" width="320" height="86" rx="24" fill="#1b0f5c" opacity=".85"/>
+<rect x="240" y="250" width="320" height="14" fill="#937AFF" opacity=".6"/>
+<rect x="300" y="340" width="200" height="110" rx="18" fill="#937AFF"/>
+<path d="M400 360c-24 28-34 44-34 58a34 34 0 0 0 68 0c0-14-10-30-34-58z" fill="#fff"/>
+<text x="400" y="438" font-family="Urbanist,Arial,sans-serif" font-size="22" font-weight="700" fill="#fff" text-anchor="middle" opacity="0">50ml</text>
+<g fill="#fff" opacity=".9"><path d="M620 380c-14 18-20 28-20 36a20 20 0 0 0 40 0c0-8-6-18-20-36z"/><path d="M180 330c-10 14-14 20-14 26a14 14 0 0 0 28 0c0-6-4-12-14-26z"/></g>
+<path d="M640 190l12 24 24 12-24 12-12 24-12-24-24-12 24-12z" fill="#fff" opacity=".85"/>
+</svg>

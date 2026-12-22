@@ -1,0 +1,6 @@
+# Aucun script exécutable dans le dossier d'uploads
+php_flag engine off
+<FilesMatch "\.(php|phtml|phar)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
