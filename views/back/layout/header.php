@@ -87,8 +87,8 @@ a.btn {
 <body>
 
 <nav class="admin-nav">
-    <a href="index.php?controller=produit&action=index">Produits</a>
-    <a href="index.php?controller=boutique&action=index">Boutiques</a>
+    <a href="modules/commercants_produits/index.php?area=back&c=produit">Produits</a>
+    <a href="modules/commercants_produits/index.php?area=back&c=commercant">Commerçants</a>
 </nav>
 
 <div class="container wide">
