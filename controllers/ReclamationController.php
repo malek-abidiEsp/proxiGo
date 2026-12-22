@@ -78,8 +78,8 @@ class ReclamationController {
     }
 
     // ---------- Back Office ----------
-    public function listAll(): array {
-        return $this->model->findAllWithReponse(); // jointure
+    public function listAll(string $sort = 'date_creation', string $dir = 'DESC'): array {
+        return $this->model->findAllWithReponse($sort, $dir);
     }
 
     public function answer(int $idReclamation, string $message): array {

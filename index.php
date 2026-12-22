@@ -490,11 +490,18 @@ switch ($action) {
         exit;
 
 
-        case 'admin_reclamations':
+    case 'admin_reclamations':
             AuthController::requireRole('admin');
     
             $user = $authController->findById((int) $_SESSION['user_id']);
-            $rows = $reclamationController->listAll(); // jointure reclamation + reponse
+    
+            $sort = $_GET['sort'] ?? 'date_creation';
+            if (!in_array($sort, ['id', 'sujet', 'type', 'statut', 'date_creation'], true)) {
+                $sort = 'date_creation';
+            }
+            $dir = strtoupper($_GET['dir'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
+    
+            $rows = $reclamationController->listAll($sort, $dir); // jointure + tri
             $flash = popFlash();
             $csrfToken = $authController->getCsrfToken();
     

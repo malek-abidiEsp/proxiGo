@@ -1,6 +1,14 @@
 <?php
 ob_start();
 ?>
+<?php
+$sortLink = function (string $col, string $label) use ($sort, $dir): string {
+    $next  = ($sort === $col && $dir === 'ASC') ? 'desc' : 'asc';
+    $arrow = $sort === $col ? ($dir === 'ASC' ? ' ▲' : ' ▼') : '';
+    return '<a class="sort-link" href="index.php?action=admin_reclamations&sort=' . $col . '&dir=' . $next . '">'
+         . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . $arrow . '</a>';
+};
+?>
 
 <?php if (!empty($flash)): ?>
     <div class="alert <?= $flash['type'] === 'success' ? 'alert-success' : 'alert-error' ?>">
@@ -26,14 +34,14 @@ ob_start();
 
     <div class="users-table-wrapper">
         <table>
-            <thead>
+        <thead>
                 <tr>
-                    <th>ID</th>
+                    <th><?= $sortLink('id', 'ID') ?></th>
                     <th>User</th>
-                    <th>Subject</th>
+                    <th><?= $sortLink('sujet', 'Subject') ?></th>
                     <th>Description</th>
-                    <th>Status</th>
-                    <th>Answer</th>
+                    <th><?= $sortLink('statut', 'Status') ?></th>
+                    <th>Answers</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -49,30 +57,39 @@ ob_start();
                     <td class="user-name"><?= htmlspecialchars($r['sujet'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars(mb_strimwidth($r['description'], 0, 80, '...'), ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="status-badge <?= $statutClass ?>"><?= htmlspecialchars($statut, ENT_QUOTES, 'UTF-8') ?></span></td>
-                    <td><?= !empty($r['message']) ? htmlspecialchars($r['message'], ENT_QUOTES, 'UTF-8') : '—' ?></td>
+
+                    <!-- TOUTES les réponses dans UNE seule case -->
+                    <td class="answers-col">
+                        <?php if (empty($r['reponses'])): ?>
+                            —
+                        <?php else: ?>
+                            <?php foreach ($r['reponses'] as $i => $rep): ?>
+                                <div class="answer-item">
+                                    <small class="answer-date">#<?= $i + 1 ?> · <?= htmlspecialchars($rep['date_reponse'], ENT_QUOTES, 'UTF-8') ?></small>
+
+                                    <?php if ($statut !== 'traitee'): ?>
+                                        <form method="POST" action="index.php?action=admin_reponse_update" class="inline answer-form js-answer" novalidate>
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="id_reponse" value="<?= (int) $rep['id'] ?>">
+                                            <input type="text" name="message" value="<?= htmlspecialchars($rep['message'], ENT_QUOTES, 'UTF-8') ?>" class="answer-input">
+                                            <button type="submit" class="btn btn-sm btn-outline">Edit</button>
+                                            <small class="js-answer-error" style="color:#ff7373"></small>
+                                        </form>
+                                        <form method="POST" action="index.php?action=admin_reponse_delete" class="inline" data-confirm="Delete this answer?">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="id_reponse" value="<?= (int) $rep['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <p style="margin:4px 0;"><?= nl2br(htmlspecialchars($rep['message'], ENT_QUOTES, 'UTF-8')) ?></p>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </td>
+
                     <td class="actions-col">
                         <?php if ($statut !== 'traitee'): ?>
-
-                            <?php if (!empty($r['id_reponse'])): ?>
-                                <!-- Modifier la réponse -->
-                                <form method="POST" action="index.php?action=admin_reponse_update" class="inline answer-form js-answer" novalidate>
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="hidden" name="id_reponse" value="<?= (int) $r['id_reponse'] ?>">
-                                    <input type="text" name="message" value="<?= htmlspecialchars($r['message'], ENT_QUOTES, 'UTF-8') ?>" class="answer-input">
-                                    <button type="submit" class="btn btn-sm btn-outline">Edit answer</button>
-                                    <small class="js-answer-error" style="color:#ff7373"></small>
-                                </form>
-
-                                <!-- Supprimer la réponse -->
-                                <form method="POST" action="index.php?action=admin_reponse_delete" class="inline"
-                                      data-confirm="Delete this answer?">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="hidden" name="id_reponse" value="<?= (int) $r['id_reponse'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete answer</button>
-                                </form>
-                            <?php endif; ?>
-
-                            <!-- Nouvelle réponse -->
                             <form method="POST" action="index.php?action=admin_reclamation_answer" class="inline answer-form js-answer" novalidate>
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
@@ -81,15 +98,13 @@ ob_start();
                                 <small class="js-answer-error" style="color:#ff7373"></small>
                             </form>
 
-                            <form method="POST" action="index.php?action=admin_reclamation_close" class="inline"
-                                  data-confirm="Close this complaint?">
+                            <form method="POST" action="index.php?action=admin_reclamation_close" class="inline" data-confirm="Close this complaint?">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-unblock">Close</button>
                             </form>
 
-                            <form method="POST" action="index.php?action=admin_reclamation_delete" class="inline"
-                                  data-confirm="Delete this complaint permanently?">
+                            <form method="POST" action="index.php?action=admin_reclamation_delete" class="inline" data-confirm="Delete this complaint permanently?">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
                                 <button type="submit" class="btn btn-sm btn-danger">Delete</button>
@@ -127,6 +142,13 @@ ob_start();
 .actions-col form { margin: 0; display: flex; gap: 8px; }
 .answer-input { flex: 1; padding: 7px 10px; background: #151326; color: #e5e5e5; border: 1px solid #292342; border-radius: 8px; font-size: 12px; }
 .btn-unblock { background: rgba(64, 224, 160, 0.12) !important; color: #40e0a0 !important; border: 1px solid rgba(64, 224, 160, 0.3) !important; }
+.sort-link { color: #9692a5; text-decoration: none; }
+.sort-link:hover { color: #40e0d0; }
+.answers-col { min-width: 280px; }
+.answer-item { padding: 8px 0; border-bottom: 1px dashed rgba(147, 122, 255, 0.2); }
+.answer-item:last-child { border-bottom: none; }
+.answer-date { display: block; color: #817e84; margin-bottom: 4px; }
+.answer-item form { margin: 0 0 6px; display: flex; gap: 8px; }
 </style>
 
 <script src="assets/confirm.js"></script>
