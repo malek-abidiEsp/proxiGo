@@ -622,6 +622,9 @@ select option {
             <a href="PointRetrait.php" class="<?= $activePage === 'point_retrait' ? 'active' : '' ?>">
                 <span class="icon">&#128205;</span> Pickup Points
             </a>
+                <a href="modules/commercants_produits/index.php?area=back">
+                <span class="icon">&#127978;</span> Merchants &amp; Products
+            </a>
 
             <a href="index.php?action=dashboard">
                 <span class="icon">&#8617;</span> Back to frontoffice
