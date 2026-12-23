@@ -1,138 +1,273 @@
 <?php
-require_once __DIR__ . '/../models/Reclamation.php';
-require_once __DIR__ . '/../models/Reponse.php';
 
-class ReclamationController {
-    private Reclamation $model;
-    private Reponse $reponseModel;
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../models/ReclamationModel.php';
+require_once __DIR__ . '/../models/ReponseModel.php';
 
-    public function __construct() {
-        $this->model = new Reclamation();
-        $this->reponseModel = new Reponse();
+class ReclamationController
+{
+    private PDO $pdo;
+
+    private const TYPES = ['service', 'produit', 'livraison', 'autre'];
+    private const BANNED_WORDS = ['idiot', 'stupide', 'nul'];
+    private const SORT_COLUMNS = [
+        'id'            => 'r.id',
+        'sujet'         => 'r.sujet',
+        'type'          => 'r.type',
+        'statut'        => 'r.statut',
+        'date_creation' => 'r.date_creation',
+    ];
+
+    public function __construct()
+    {
+        $this->pdo = Database::getConnexion();
     }
 
     // ---------- Validation côté serveur ----------
-    private function validate(array $data): array {
+    private function validate(array $data): array
+    {
         $errors = [];
-        $sujet = trim($data['sujet'] ?? '');
-        $desc  = trim($data['description'] ?? '');
-        $type  = trim($data['type'] ?? '');
+        $sujet = trim((string) ($data['sujet'] ?? ''));
+        $description = trim((string) ($data['description'] ?? ''));
+        $type = trim((string) ($data['type'] ?? ''));
 
-        if (mb_strlen($sujet) < 5)  $errors['sujet'] = "Le sujet doit contenir au moins 5 caractères.";
-        if (mb_strlen($desc) < 20)  $errors['description'] = "La description doit contenir au moins 20 caractères.";
-        if (!in_array($type, ['service', 'produit', 'livraison', 'autre'], true))
-            $errors['type'] = "Type invalide.";
+        if (mb_strlen($sujet) < 5) {
+            $errors['sujet'] = 'Le sujet doit contenir au moins 5 caractères.';
+        }
+
+        if (mb_strlen($description) < 20) {
+            $errors['description'] = 'La description doit contenir au moins 20 caractères.';
+        }
+
+        if (!in_array($type, self::TYPES, true)) {
+            $errors['type'] = 'Type invalide.';
+        }
 
         // Règle métier : mots interdits
-        foreach (['idiot', 'stupide', 'nul'] as $mot) {
-            if (stripos($desc, $mot) !== false) {
-                $errors['description'] = "Votre description contient un mot interdit.";
+        foreach (self::BANNED_WORDS as $word) {
+            if (stripos($description, $word) !== false) {
+                $errors['description'] = 'Votre description contient un mot interdit.';
                 break;
             }
         }
+
         return $errors;
     }
 
+    // ---------- Lecture (jointure reclamation + reponse) ----------
+    private function fetchWithReponses(string $where, array $params, string $orderBy): array
+    {
+        $sql = "SELECT r.*, p.id AS rep_id, p.message AS rep_message, p.date_reponse AS rep_date
+                FROM reclamation r
+                LEFT JOIN reponse p ON p.id_reclamation = r.id
+                $where
+                ORDER BY $orderBy, p.date_reponse ASC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($params);
+
+        $list = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $id = (int) $row['id'];
+
+            if (!isset($list[$id])) {
+                $list[$id] = ReclamationModel::fromArray($row);
+            }
+
+            if ($row['rep_id'] !== null) {
+                $list[$id]->addReponse(ReponseModel::fromArray([
+                    'id'             => $row['rep_id'],
+                    'id_reclamation' => $id,
+                    'message'        => $row['rep_message'],
+                    'date_reponse'   => $row['rep_date'],
+                ]));
+            }
+        }
+
+        return array_values($list);
+    }
+
+    public function findByUser(int $userId): array
+    {
+        return $this->fetchWithReponses('WHERE r.id_user = :u', [':u' => $userId], 'r.date_creation DESC');
+    }
+
+    public function findAllWithReponses(string $sort = 'date_creation', string $dir = 'DESC'): array
+    {
+        $column = self::SORT_COLUMNS[$sort] ?? 'r.date_creation';
+        $direction = strtoupper($dir) === 'ASC' ? 'ASC' : 'DESC';
+
+        return $this->fetchWithReponses('', [], "$column $direction, r.id DESC");
+    }
+
+    public function findById(int $id): ?ReclamationModel
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM reclamation WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+
+        return $row ? ReclamationModel::fromArray($row) : null;
+    }
+
+    private function findReponseById(int $id): ?ReponseModel
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM reponse WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+
+        return $row ? ReponseModel::fromArray($row) : null;
+    }
+
     // ---------- Front Office ----------
-    public function add(int $idUser, array $data): array {
+    public function add(int $userId, array $data): array
+    {
         $errors = $this->validate($data);
-        if ($errors) return ['ok' => false, 'errors' => $errors];
+        if (!empty($errors)) {
+            return $errors;
+        }
 
-        $this->model->create($idUser, trim($data['sujet']), trim($data['description']), $data['type']);
-        return ['ok' => true];
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO reclamation (id_user, sujet, description, type)
+             VALUES (:u, :s, :d, :t)'
+        );
+        $stmt->execute([
+            ':u' => $userId,
+            ':s' => trim($data['sujet']),
+            ':d' => trim($data['description']),
+            ':t' => trim($data['type']),
+        ]);
+
+        return [];
     }
 
-    public function edit(int $id, array $data): array {
-        $rec = $this->model->findById($id);
+    public function edit(int $id, int $userId, array $data): array
+    {
+        $rec = $this->findById($id);
 
-        // Règle métier : modifiable seulement si "en attente"
-        if (!$rec || $rec['statut'] !== 'en attente')
-            return ['ok' => false, 'errors' => ['statut' => "Cette réclamation ne peut plus être modifiée."]];
+        // Règle métier : modifiable seulement si "en attente" et par son propriétaire
+        if (!$rec || $rec->getUserId() !== $userId || $rec->getStatut() !== 'en attente') {
+            return ['statut' => 'Cette réclamation ne peut plus être modifiée.'];
+        }
 
         $errors = $this->validate($data);
-        if ($errors) return ['ok' => false, 'errors' => $errors];
+        if (!empty($errors)) {
+            return $errors;
+        }
 
-        $this->model->update($id, trim($data['sujet']), trim($data['description']), $data['type']);
-        return ['ok' => true];
+        $stmt = $this->pdo->prepare(
+            'UPDATE reclamation SET sujet = :s, description = :d, type = :t WHERE id = :id'
+        );
+        $stmt->execute([
+            ':s'  => trim($data['sujet']),
+            ':d'  => trim($data['description']),
+            ':t'  => trim($data['type']),
+            ':id' => $id,
+        ]);
+
+        return [];
     }
 
-    public function remove(int $id): array {
-        $rec = $this->model->findById($id);
-        if (!$rec || $rec['statut'] === 'traitee')
-            return ['ok' => false, 'errors' => ['statut' => "Suppression impossible : réclamation déjà traitée."]];
+    /** $userId = null pour l'admin (pas de contrôle de propriétaire) */
+    public function remove(int $id, ?int $userId = null): array
+    {
+        $rec = $this->findById($id);
 
-        $this->model->delete($id);
-        return ['ok' => true];
-    }
+        if (!$rec || ($userId !== null && $rec->getUserId() !== $userId)) {
+            return ['statut' => 'Réclamation introuvable.'];
+        }
 
-    public function myList(int $idUser): array {
-        return $this->model->findByUser($idUser);
-    }
-    
-    public function getById(int $id): ?array {
-        return $this->model->findById($id);
-    }
+        if ($rec->getStatut() === 'traitee') {
+            return ['statut' => 'Suppression impossible : réclamation déjà traitée.'];
+        }
 
-    public function getReponses(int $idReclamation): array {
-        return $this->reponseModel->findByReclamation($idReclamation);
+        $stmt = $this->pdo->prepare('DELETE FROM reclamation WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+
+        return [];
     }
 
     // ---------- Back Office ----------
-    public function listAll(): array {
-        return $this->model->findAllWithReponse(); // jointure
+    private function updateStatut(int $id, string $statut): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE reclamation SET statut = :s WHERE id = :id');
+        $stmt->execute([':s' => $statut, ':id' => $id]);
     }
 
-    public function answer(int $idReclamation, string $message): array {
-        if (mb_strlen($message) < 3)
-            return ['ok' => false, 'errors' => ['message' => "La réponse doit contenir au moins 3 caractères."]];
-        $rec = $this->model->findById($idReclamation);
+    public function answer(int $reclamationId, string $message): array
+    {
+        $message = trim($message);
+        if (mb_strlen($message) < 3) {
+            return ['message' => 'La réponse doit contenir au moins 3 caractères.'];
+        }
+
+        $rec = $this->findById($reclamationId);
         // Règle métier : pas de réponse sur une réclamation déjà traitée
-        if (!$rec || $rec['statut'] === 'traitee')
-            return ['ok' => false, 'errors' => ['statut' => "Réclamation déjà traitée."]];
+        if (!$rec || $rec->getStatut() === 'traitee') {
+            return ['statut' => 'Réclamation déjà traitée.'];
+        }
 
-        $this->reponseModel->create($idReclamation, $message);
-        $this->model->updateStatut($idReclamation, 'en cours');
-        return ['ok' => true];
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO reponse (id_reclamation, message) VALUES (:r, :m)'
+        );
+        $stmt->execute([':r' => $reclamationId, ':m' => $message]);
+
+        $this->updateStatut($reclamationId, 'en cours');
+
+        return [];
     }
 
-    public function close(int $id): void {
-        $this->model->updateStatut($id, 'traitee');
+    public function editReponse(int $reponseId, string $message): array
+    {
+        $message = trim($message);
+        if (mb_strlen($message) < 3) {
+            return ['message' => 'La réponse doit contenir au moins 3 caractères.'];
+        }
+
+        $rep = $this->findReponseById($reponseId);
+        if (!$rep) {
+            return ['message' => 'Réponse introuvable.'];
+        }
+
+        $rec = $this->findById($rep->getReclamationId());
+        if (!$rec || $rec->getStatut() === 'traitee') {
+            return ['statut' => 'Réclamation déjà traitée.'];
+        }
+
+        $stmt = $this->pdo->prepare('UPDATE reponse SET message = :m WHERE id = :id');
+        $stmt->execute([':m' => $message, ':id' => $reponseId]);
+
+        return [];
     }
-        // ---------- CRUD réponse (Back Office) ----------
-        public function editReponse(int $idReponse, string $message): array {
-            $message = trim($message);
-            if (mb_strlen($message) < 3)
-                return ['ok' => false, 'errors' => ['message' => "La réponse doit contenir au moins 3 caractères."]];
-    
-            $rep = $this->reponseModel->findById($idReponse);
-            if (!$rep)
-                return ['ok' => false, 'errors' => ['message' => "Réponse introuvable."]];
-    
-            $rec = $this->model->findById((int) $rep['id_reclamation']);
-            // Règle métier : réponse non modifiable si la réclamation est traitée
-            if (!$rec || $rec['statut'] === 'traitee')
-                return ['ok' => false, 'errors' => ['statut' => "Réclamation déjà traitée."]];
-    
-            $this->reponseModel->update($idReponse, $message);
-            return ['ok' => true];
+
+    public function removeReponse(int $reponseId): array
+    {
+        $rep = $this->findReponseById($reponseId);
+        if (!$rep) {
+            return ['message' => 'Réponse introuvable.'];
         }
-    
-        public function removeReponse(int $idReponse): array {
-            $rep = $this->reponseModel->findById($idReponse);
-            if (!$rep)
-                return ['ok' => false, 'errors' => ['message' => "Réponse introuvable."]];
-    
-            $idRec = (int) $rep['id_reclamation'];
-            $rec = $this->model->findById($idRec);
-            if (!$rec || $rec['statut'] === 'traitee')
-                return ['ok' => false, 'errors' => ['statut' => "Réclamation déjà traitée."]];
-    
-            $this->reponseModel->delete($idReponse);
-    
-            // Règle métier : plus aucune réponse => la réclamation redevient "en attente"
-            if (count($this->reponseModel->findByReclamation($idRec)) === 0) {
-                $this->model->updateStatut($idRec, 'en attente');
-            }
-            return ['ok' => true];
+
+        $reclamationId = $rep->getReclamationId();
+        $rec = $this->findById($reclamationId);
+        if (!$rec || $rec->getStatut() === 'traitee') {
+            return ['statut' => 'Réclamation déjà traitée.'];
         }
+
+        $stmt = $this->pdo->prepare('DELETE FROM reponse WHERE id = :id');
+        $stmt->execute([':id' => $reponseId]);
+
+        // Règle métier : plus aucune réponse => retour à "en attente"
+        $count = $this->pdo->prepare('SELECT COUNT(*) FROM reponse WHERE id_reclamation = :r');
+        $count->execute([':r' => $reclamationId]);
+
+        if ((int) $count->fetchColumn() === 0) {
+            $this->updateStatut($reclamationId, 'en attente');
+        }
+
+        return [];
+    }
+
+    public function close(int $id): void
+    {
+        $this->updateStatut($id, 'traitee');
+    }
 }

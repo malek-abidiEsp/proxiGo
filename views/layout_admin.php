@@ -611,6 +611,10 @@ select option {
                 <span class="icon">&#128276;</span> Notifications
             </a>
 
+            <a href="index.php?action=admin_reclamations" class="<?= $activePage === 'reclamations' ? 'active' : '' ?>">
+                <span class="icon">&#9993;</span> Complaints
+            </a>
+            
             <a href="Role.php" class="<?= $activePage === 'roles' ? 'active' : '' ?>">
                 <span class="icon">&#9881;</span> Roles
             </a>
