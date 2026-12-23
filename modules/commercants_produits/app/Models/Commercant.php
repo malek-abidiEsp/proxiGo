@@ -122,6 +122,43 @@ class Commercant
         )->fetch();
     }
 
+    /** Boutique appartenant à un utilisateur (une boutique par compte) */
+    public function findByUser(int $userId): ?array
+    {
+        $st = $this->db->prepare("SELECT * FROM commercant WHERE user_id = ? LIMIT 1");
+        $st->execute([$userId]);
+        return $st->fetch() ?: null;
+    }
+
+    /** Demande de boutique faite par un utilisateur : toujours "en attente" jusqu'à validation par l'admin */
+    public function createForUser(int $userId, array $d): int
+    {
+        $st = $this->db->prepare(
+            "INSERT INTO commercant (user_id,nom_boutique,email,telephone,ville,adresse,description,statut)
+             VALUES (:user_id,:nom_boutique,:email,:telephone,:ville,:adresse,:description,'en_attente')"
+        );
+        $st->execute([
+            'user_id' => $userId, 'nom_boutique' => $d['nom_boutique'], 'email' => $d['email'],
+            'telephone' => $d['telephone'], 'ville' => $d['ville'], 'adresse' => $d['adresse'],
+            'description' => ($d['description'] ?? '') !== '' ? $d['description'] : null,
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Le commerçant modifie ses informations ; le statut reste géré par l'admin */
+    public function updateInfo(int $id, array $d): void
+    {
+        $st = $this->db->prepare(
+            "UPDATE commercant SET nom_boutique=:nom_boutique, email=:email, telephone=:telephone,
+             ville=:ville, adresse=:adresse, description=:description WHERE id=:id"
+        );
+        $st->execute([
+            'nom_boutique' => $d['nom_boutique'], 'email' => $d['email'], 'telephone' => $d['telephone'],
+            'ville' => $d['ville'], 'adresse' => $d['adresse'],
+            'description' => ($d['description'] ?? '') !== '' ? $d['description'] : null, 'id' => $id,
+        ]);
+    }
+
     private function bind(array $d): array
     {
         return [

@@ -1,6 +1,7 @@
 <section class="pg-hero">
   <h1>Les commerçants de votre quartier, livrés chez vous</h1>
   <p>Découvrez les produits des boutiques locales validées par ProxiGo.</p>
+  <p class="hint">Vous êtes commerçant ? <a href="<?= e(url('front', 'maboutique', 'create')) ?>">Ouvrez votre boutique</a></p>
 </section>
 
 <form method="get" class="pg-searchbar">

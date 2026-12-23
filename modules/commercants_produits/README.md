@@ -57,3 +57,7 @@ database/            commerce.sql
 
 ## Git (à faire par vous, commits conseillés)
 `feat: tables commercant/produit` · `feat: CRUD commercants back office` · `feat: CRUD produits + upload` · `feat: validation JS/PHP` · `feat: regles metiers` · `feat: front office catalogue`
+
+## Mise à jour : catégories et « Ma boutique »
+- **Catégories** : nouvelle entité `categorie` (CRUD Back Office) liée à `produit.id_categorie` (clé étrangère). Règles : nom unique, suppression refusée si des produits l'utilisent. Base existante : exécuter `database/migration_categories.sql` une seule fois ; installation neuve : `database/commerce.sql`.
+- **Ma boutique** (Front Office) : un utilisateur connecté crée sa boutique (statut « en attente »), l'admin la valide dans le Back Office. Une boutique par compte.

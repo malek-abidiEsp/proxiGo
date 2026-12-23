@@ -4,6 +4,7 @@ namespace App\Controllers\Back;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Validator;
+use App\Models\Categorie;
 use App\Models\Commercant;
 use App\Models\Produit;
 
@@ -11,12 +12,14 @@ class ProduitController extends Controller
 {
     private Produit $model;
     private Commercant $commercants;
+    private Categorie $categories;
 
     public function __construct()
     {
         $this->requireAdmin();
         $this->model = new Produit();
         $this->commercants = new Commercant();
+        $this->categories = new Categorie();
     }
 
     public function index(): void
@@ -32,7 +35,7 @@ class ProduitController extends Controller
 
     public function create(): void
     {
-        $data = ['actif' => 1, 'stock' => 0, 'id_commercant' => (int)($_GET['commercant'] ?? 0)];
+        $data = ['actif' => 1, 'stock' => 0, 'id_commercant' => (int)($_GET['commercant'] ?? 0), 'id_categorie' => 0];
         $errors = [];
         if ($this->isPost()) {
             $this->checkCsrf();
@@ -116,7 +119,8 @@ class ProduitController extends Controller
             if ($cur) $list[] = $cur;
         }
         $this->render('back/produits/form', [
-            'data' => $data, 'errors' => $errors, 'id' => $id, 'commercants' => $list, 'active' => 'produits',
+            'data' => $data, 'errors' => $errors, 'id' => $id, 'commercants' => $list,
+            'categories' => $this->categories->simple(), 'active' => 'produits',
         ], 'back');
     }
 
@@ -126,7 +130,7 @@ class ProduitController extends Controller
             'id_commercant' => (int)($_POST['id_commercant'] ?? 0),
             'nom'         => trim((string)($_POST['nom'] ?? '')),
             'description' => trim((string)($_POST['description'] ?? '')),
-            'categorie'   => trim((string)($_POST['categorie'] ?? '')),
+            'id_categorie' => (int)($_POST['id_categorie'] ?? 0),
             'prix'        => str_replace(',', '.', trim((string)($_POST['prix'] ?? ''))),
             'prix_promo'  => str_replace(',', '.', trim((string)($_POST['prix_promo'] ?? ''))),
             'stock'       => trim((string)($_POST['stock'] ?? '')),
@@ -139,12 +143,14 @@ class ProduitController extends Controller
         $v = (new Validator())
             ->required('nom', $d['nom'], 'Le nom du produit')
             ->length('nom', $d['nom'], 'Le nom du produit', 2, 120)
-            ->required('categorie', $d['categorie'], 'La catégorie')
-            ->length('categorie', $d['categorie'], 'La catégorie', 2, 60)
             ->required('prix', $d['prix'], 'Le prix')
             ->number('prix', $d['prix'], 'Le prix', 0.001)
             ->required('stock', $d['stock'], 'Le stock')
             ->integer('stock', $d['stock'], 'Le stock', 0);
+
+        // La catégorie doit exister (clé étrangère produit.id_categorie)
+        if ($d['id_categorie'] <= 0 || !$this->categories->find($d['id_categorie']))
+            $v->add('id_categorie', 'Veuillez choisir une catégorie.');
 
         if (mb_strlen($d['description']) > 1000) $v->add('description', 'La description ne doit pas dépasser 1000 caractères.');
 

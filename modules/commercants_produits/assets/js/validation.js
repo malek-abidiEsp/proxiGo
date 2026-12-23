@@ -13,7 +13,7 @@
     produit: {
       id_commercant: v => !v ? 'Veuillez choisir un commerçant.' : '',
       nom: v => v.length < 2 || v.length > 120 ? 'Le nom du produit doit contenir entre 2 et 120 caractères.' : '',
-      categorie: v => v.length < 2 || v.length > 60 ? 'La catégorie doit contenir entre 2 et 60 caractères.' : '',
+      id_categorie: v => !v ? 'Veuillez choisir une catégorie.' : '',
       prix: v => !(parseFloat(v.replace(',', '.')) >= 0.001) ? 'Le prix doit être un nombre positif.' : '',
       prix_promo: (v, f) => {
         if (v === '') return '';
@@ -29,6 +29,10 @@
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Format accepté : JPG, PNG ou WEBP.';
         return file.size > 2 * 1024 * 1024 ? "L'image ne doit pas dépasser 2 Mo." : '';
       },
+    },
+    categorie: {
+      nom: v => v.length < 2 || v.length > 60 ? 'Le nom de la catégorie doit contenir entre 2 et 60 caractères.' : '',
+      description: v => v.length > 255 ? 'La description ne doit pas dépasser 255 caractères.' : '',
     },
     login: {
       login: v => v === '' ? 'Identifiant obligatoire.' : '',
