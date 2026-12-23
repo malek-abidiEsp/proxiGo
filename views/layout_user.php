@@ -607,6 +607,14 @@ select option {
     <a href="index.php?action=notifications">
         <span class="icon">&#128276;</span> Notifications
     </a>
+    
+    <a href="modules/commercants_produits/index.php">
+        <span class="icon">&#128722;</span> Shop
+    </a>
+
+    <a href="modules/commercants_produits/index.php?c=maboutique">
+        <span class="icon">&#127978;</span> My shop
+    </a>
 
     <a href="index.php?action=reclamations">
         <span class="icon">&#9993;</span> My Complaints
