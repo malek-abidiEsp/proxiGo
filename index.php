@@ -395,12 +395,12 @@ switch ($action) {
 
         header('Location: index.php?action=admin_users');
         exit;
-
+            // ================= RÉCLAMATIONS : FRONT =================
     case 'reclamations':
         AuthController::requireAuth();
 
         $user = $authController->findById((int) $_SESSION['user_id']);
-        $list = $reclamationController->myList((int) $_SESSION['user_id']);
+        $list = $reclamationController->findByUser((int) $_SESSION['user_id']);
         $flash = popFlash();
         $csrfToken = $authController->getCsrfToken();
 
@@ -415,15 +415,14 @@ switch ($action) {
         $old = ['sujet' => '', 'description' => '', 'type' => ''];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $res = $reclamationController->add((int) $_SESSION['user_id'], $_POST);
+            $errors = $reclamationController->add((int) $_SESSION['user_id'], $_POST);
             $old = array_merge($old, $_POST);
 
-            if ($res['ok']) {
+            if (empty($errors)) {
                 setFlash('success', 'Réclamation envoyée.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
-            $errors = $res['errors'];
         }
 
         $csrfToken = $authController->getCsrfToken();
@@ -437,27 +436,30 @@ switch ($action) {
 
         $user = $authController->findById((int) $_SESSION['user_id']);
         $id = (int) ($_GET['id'] ?? 0);
-        $rec = $reclamationController->getById($id);
+        $rec = $reclamationController->findById($id);
 
-        if (!$rec || (int) $rec['id_user'] !== (int) $_SESSION['user_id'] || $rec['statut'] !== 'en attente') {
+        if (!$rec || $rec->getUserId() !== (int) $_SESSION['user_id'] || $rec->getStatut() !== 'en attente') {
             setFlash('error', 'Réclamation introuvable ou non modifiable.');
             header('Location: index.php?action=reclamations');
             exit;
         }
 
         $errors = [];
-        $old = $rec;
+        $old = [
+            'sujet'       => $rec->getSujet(),
+            'description' => $rec->getDescription(),
+            'type'        => $rec->getType(),
+        ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $res = $reclamationController->edit($id, $_POST);
-            $old = array_merge($rec, $_POST);
+            $errors = $reclamationController->edit($id, (int) $_SESSION['user_id'], $_POST);
+            $old = array_merge($old, $_POST);
 
-            if ($res['ok']) {
+            if (empty($errors)) {
                 setFlash('success', 'Réclamation modifiée.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
-            $errors = $res['errors'];
         }
 
         $csrfToken = $authController->getCsrfToken();
@@ -474,39 +476,35 @@ switch ($action) {
             die('Method not allowed.');
         }
 
-        $id = (int) ($_POST['id'] ?? 0);
-        $rec = $reclamationController->getById($id);
+        $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
 
-        if ($rec && (int) $rec['id_user'] === (int) $_SESSION['user_id']) {
-            $res = $reclamationController->remove($id);
-            if ($res['ok']) {
-                setFlash('success', 'Réclamation supprimée.');
-            } else {
-                setFlash('error', implode(' ', $res['errors']));
-            }
+        if (empty($errors)) {
+            setFlash('success', 'Réclamation supprimée.');
+        } else {
+            setFlash('error', implode(' ', $errors));
         }
 
         header('Location: index.php?action=reclamations');
         exit;
 
-
+    // ================= RÉCLAMATIONS : BACK (admin) =================
     case 'admin_reclamations':
-            AuthController::requireRole('admin');
-    
-            $user = $authController->findById((int) $_SESSION['user_id']);
-    
-            $sort = $_GET['sort'] ?? 'date_creation';
-            if (!in_array($sort, ['id', 'sujet', 'type', 'statut', 'date_creation'], true)) {
-                $sort = 'date_creation';
-            }
-            $dir = strtoupper($_GET['dir'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
-    
-            $rows = $reclamationController->listAll($sort, $dir); // jointure + tri
-            $flash = popFlash();
-            $csrfToken = $authController->getCsrfToken();
-    
-            require __DIR__ . '/views/admin_reclamations.php';
-            break;
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById((int) $_SESSION['user_id']);
+
+        $sort = $_GET['sort'] ?? 'date_creation';
+        if (!in_array($sort, ['id', 'sujet', 'type', 'statut', 'date_creation'], true)) {
+            $sort = 'date_creation';
+        }
+        $dir = strtoupper($_GET['dir'] ?? 'DESC') === 'ASC' ? 'ASC' : 'DESC';
+
+        $rows = $reclamationController->findAllWithReponses($sort, $dir); // jointure + tri
+        $flash = popFlash();
+        $csrfToken = $authController->getCsrfToken();
+
+        require __DIR__ . '/views/admin_reclamations.php';
+        break;
 
     case 'admin_reclamation_answer':
         AuthController::requireRole('admin');
@@ -516,11 +514,50 @@ switch ($action) {
             die('Method not allowed.');
         }
 
-        $res = $reclamationController->answer((int) ($_POST['id'] ?? 0), $_POST['message'] ?? '');
-        if ($res['ok']) {
+        $errors = $reclamationController->answer((int) ($_POST['id'] ?? 0), $_POST['message'] ?? '');
+
+        if (empty($errors)) {
             setFlash('success', 'Réponse envoyée.');
         } else {
-            setFlash('error', implode(' ', $res['errors']));
+            setFlash('error', implode(' ', $errors));
+        }
+
+        header('Location: index.php?action=admin_reclamations');
+        exit;
+
+    case 'admin_reponse_update':
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        $errors = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
+
+        if (empty($errors)) {
+            setFlash('success', 'Réponse modifiée.');
+        } else {
+            setFlash('error', implode(' ', $errors));
+        }
+
+        header('Location: index.php?action=admin_reclamations');
+        exit;
+
+    case 'admin_reponse_delete':
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            die('Method not allowed.');
+        }
+
+        $errors = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
+
+        if (empty($errors)) {
+            setFlash('success', 'Réponse supprimée.');
+        } else {
+            setFlash('error', implode(' ', $errors));
         }
 
         header('Location: index.php?action=admin_reclamations');
@@ -548,11 +585,12 @@ switch ($action) {
             die('Method not allowed.');
         }
 
-        $res = $reclamationController->remove((int) ($_POST['id'] ?? 0));
-        if ($res['ok']) {
+        $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0));
+
+        if (empty($errors)) {
             setFlash('success', 'Réclamation supprimée.');
         } else {
-            setFlash('error', implode(' ', $res['errors']));
+            setFlash('error', implode(' ', $errors));
         }
 
         header('Location: index.php?action=admin_reclamations');

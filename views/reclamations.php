@@ -28,38 +28,38 @@ ob_start();
 
     <?php foreach ($list as $r): ?>
         <?php
-            $statut = $r['statut'];
+            $statut = $r->getStatut();
             $statutClass = $statut === 'traitee' ? 'rec-done' : ($statut === 'en cours' ? 'rec-progress' : 'rec-wait');
         ?>
         <div style="padding: 24px; background: #151326; border: 1px solid #292342; border-radius: 14px; margin-bottom: 18px;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
                 <h2 style="margin: 0 0 8px; font-size: 20px; color: #dad4de;">
-                    <?= htmlspecialchars($r['sujet'], ENT_QUOTES, 'UTF-8') ?>
-                    <small style="color: #937aff; font-size: 13px;">(<?= htmlspecialchars($r['type'], ENT_QUOTES, 'UTF-8') ?>)</small>
+                    <?= htmlspecialchars($r->getSujet(), ENT_QUOTES, 'UTF-8') ?>
+                    <small style="color: #937aff; font-size: 13px;">(<?= htmlspecialchars($r->getType(), ENT_QUOTES, 'UTF-8') ?>)</small>
                 </h2>
                 <span class="rec-badge <?= $statutClass ?>"><?= htmlspecialchars($statut, ENT_QUOTES, 'UTF-8') ?></span>
             </div>
 
-            <p style="color: #c5c0d0; margin: 0 0 10px;"><?= nl2br(htmlspecialchars($r['description'], ENT_QUOTES, 'UTF-8')) ?></p>
-            <p style="color: #817e84; font-size: 13px; margin: 0 0 14px;"><?= htmlspecialchars($r['date_creation'], ENT_QUOTES, 'UTF-8') ?></p>
+            <p style="color: #c5c0d0; margin: 0 0 10px;"><?= nl2br(htmlspecialchars($r->getDescription(), ENT_QUOTES, 'UTF-8')) ?></p>
+            <p style="color: #817e84; font-size: 13px; margin: 0 0 14px;"><?= htmlspecialchars($r->getDateCreation(), ENT_QUOTES, 'UTF-8') ?></p>
 
-            <?php foreach ($reclamationController->getReponses((int) $r['id']) as $rep): ?>
+            <?php foreach ($r->getReponses() as $rep): ?>
                 <div style="background: rgba(64, 224, 208, 0.08); border-left: 3px solid #40e0d0; padding: 12px 14px; border-radius: 8px; margin-bottom: 10px;">
-                    <strong style="color: #40e0d0; font-size: 13px;">Answer (<?= htmlspecialchars($rep['date_reponse'], ENT_QUOTES, 'UTF-8') ?>)</strong><br>
-                    <span style="color: #e5e5e5;"><?= nl2br(htmlspecialchars($rep['message'], ENT_QUOTES, 'UTF-8')) ?></span>
+                    <strong style="color: #40e0d0; font-size: 13px;">Answer (<?= htmlspecialchars($rep->getDateReponse(), ENT_QUOTES, 'UTF-8') ?>)</strong><br>
+                    <span style="color: #e5e5e5;"><?= nl2br(htmlspecialchars($rep->getMessage(), ENT_QUOTES, 'UTF-8')) ?></span>
                 </div>
             <?php endforeach; ?>
 
             <div style="display: flex; gap: 10px; margin-top: 14px; align-items: center;">
                 <?php if ($statut === 'en attente'): ?>
-                    <a class="btn btn-sm btn-outline" href="index.php?action=reclamation_edit&id=<?= (int) $r['id'] ?>">Edit</a>
+                    <a class="btn btn-sm btn-outline" href="index.php?action=reclamation_edit&id=<?= $r->getId() ?>">Edit</a>
                 <?php endif; ?>
 
                 <?php if ($statut !== 'traitee'): ?>
                     <form method="POST" action="index.php?action=reclamation_delete" class="inline"
                           data-confirm="Delete this complaint?" style="margin: 0;">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+                        <input type="hidden" name="id" value="<?= $r->getId() ?>">
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
                 <?php endif; ?>
