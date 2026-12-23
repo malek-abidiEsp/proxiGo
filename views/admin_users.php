@@ -36,6 +36,32 @@ ob_start();
     </div>
 </div>
 
+<form method="GET" action="index.php" class="users-filter-form">
+    <input type="hidden" name="action" value="admin_users">
+
+    <input
+        type="text"
+        name="search"
+        placeholder="Search username or email..."
+        value="<?= htmlspecialchars($search ?? '', ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <select name="role">
+        <option value="">All Roles</option>
+        <option value="1" <?= ($roleFilter ?? '') === '1' ? 'selected' : '' ?>>Admin</option>
+        <option value="2" <?= ($roleFilter ?? '') === '2' ? 'selected' : '' ?>>User</option>
+    </select>
+
+    <select name="status">
+        <option value="">All Statuses</option>
+        <option value="active" <?= ($statusFilter ?? '') === 'active' ? 'selected' : '' ?>>Active</option>
+        <option value="banned" <?= ($statusFilter ?? '') === 'banned' ? 'selected' : '' ?>>Blocked</option>
+    </select>
+
+    <button type="submit" class="btn">Filter</button>
+    <a href="index.php?action=admin_users" class="btn btn-outline">Reset</a>
+</form>
+
 <div class="card users-management-card">
     <div class="card-head">
         <div>
@@ -111,6 +137,53 @@ ob_start();
 </div>
 
 <style>
+
+.users-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 12px;
+    align-items: end;
+    padding: 18px;
+    margin-bottom: 22px;
+    background: rgba(18, 25, 45, 0.7);
+    border: 1px solid rgba(147, 122, 255, 0.15);
+    border-radius: 14px;
+}
+
+.users-filter-form input,
+.users-filter-form select {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid #29354b;
+    background: #0b1425;
+    color: #fff;
+    font-size: 13px;
+}
+
+.users-filter-form button,
+.users-filter-form a {
+    height: 46px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+    .users-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .users-filter-form {
+        grid-template-columns: 1fr;
+    }
+}
 .users-page-header {
     display: flex;
     justify-content: space-between;

@@ -1,0 +1,85 @@
+<?php
+/** Échappement HTML (anti-XSS) */
+function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
+/** Prix au format tunisien : 18,500 DT */
+function dt($v): string { return number_format((float)$v, 3, ',', ' ') . ' DT'; }
+
+/** Ancienne valeur d'un champ de formulaire */
+function old(array $data, string $k, $default = '') { return $data[$k] ?? $default; }
+
+/** URL interne : url('back','produit','edit',['id'=>3]) */
+function url(string $area, string $c, string $a = 'index', array $p = []): string
+{
+    return \App\Core\Controller::url($area, $c, $a, $p);
+}
+
+function csrf(): string { return '<input type="hidden" name="csrf" value="' . e(\App\Core\Controller::csrfToken()) . '">'; }
+
+/** Bloc d'erreur serveur sous un champ */
+function err(array $errors, string $k): string
+{
+    return isset($errors[$k]) ? '<div class="err">' . e($errors[$k]) . '</div>' : '';
+}
+function fcls(array $errors, string $k): string { return isset($errors[$k]) ? 'field has-error' : 'field'; }
+
+/** URL publique de l'image produit (ou null) */
+function img_url(?string $name): ?string
+{
+    return $name ? asset('uploads/produits/' . rawurlencode(basename($name))) : null;
+}
+
+function statut_label(string $s): string
+{
+    return \App\Models\Commercant::STATUTS[$s] ?? $s;
+}
+
+/** Slug de catégorie -> nom du fichier d'illustration par défaut */
+function categorie_slug(string $c): string
+{
+    $s = mb_strtolower(trim($c));
+    $s = strtr($s, ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'â' => 'a', 'î' => 'i', 'ï' => 'i', 'ô' => 'o', 'û' => 'u', 'ù' => 'u', 'ç' => 'c']);
+    $s = trim(preg_replace('/[^a-z]+/', '-', $s), '-');
+    $alias = [
+        'boisson' => 'boissons', 'fruit-sec' => 'fruits-secs', 'fruits-sec' => 'fruits-secs',
+        'viennoiserie' => 'boulangerie', 'viennoiseries' => 'boulangerie', 'pain' => 'boulangerie',
+        'pharmacie' => 'parapharmacie', 'gateau' => 'patisserie', 'gateaux' => 'patisserie',
+    ];
+    $s = $alias[$s] ?? $s;
+    return in_array($s, ['epicerie', 'boulangerie', 'patisserie', 'fruits-secs', 'parapharmacie', 'boissons'], true) ? $s : 'default';
+}
+
+/** Image du produit : photo uploadée, sinon illustration de sa catégorie (aux couleurs du template) */
+function produit_image(array $p): string
+{
+    return img_url($p['image'] ?? null) ?? asset('images/categories/' . categorie_slug((string)($p['categorie'] ?? '')) . '.svg');
+}
+
+/** Chemin d'un fichier du dossier assets du module */
+function asset(string $path): string { return PG_ASSETS . ltrim($path, '/'); }
+
+/** Admin : session du projet commun ($_SESSION['role']) ou login autonome du module */
+function is_admin(): bool
+{
+    if (($_SESSION['role'] ?? '') === 'admin') return true;
+    return (int)($_SESSION['user']['role_id'] ?? 0) === 1;
+}
+
+function is_logged(): bool { return !empty($_SESSION['user_id']) || !empty($_SESSION['user']); }
+
+function current_username(): string
+{
+    if (!empty($_SESSION['user']['username'])) return (string)$_SESSION['user']['username'];
+    if (!empty($_SESSION['username'])) return (string)$_SESSION['username'];
+    if (!empty($_SESSION['user_id'])) {
+        try {
+            $st = \App\Core\Database::get()->prepare('SELECT username FROM users WHERE id = ?');
+            $st->execute([(int)$_SESSION['user_id']]);
+            return (string)($st->fetchColumn() ?: '');
+        } catch (\Throwable $e) { return ''; }
+    }
+    return '';
+}
+
+function login_url(): string  { return PG_INTEGRATED ? 'index.php?action=login'  : url('front', 'auth', 'login'); }
+function logout_url(): string { return PG_INTEGRATED ? 'index.php?action=logout' : url('front', 'auth', 'logout'); }
