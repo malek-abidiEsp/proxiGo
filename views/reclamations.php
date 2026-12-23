@@ -80,4 +80,4 @@ ob_start();
 <?php
 $content = ob_get_clean();
 $title = 'My Complaints - ProxiGo';
-require __DIR__ . '/layout.php';
+require __DIR__ . '/layout_user.php';

@@ -607,6 +607,11 @@ select option {
     <a href="index.php?action=notifications">
         <span class="icon">&#128276;</span> Notifications
     </a>
+
+    <a href="index.php?action=reclamations">
+        <span class="icon">&#9993;</span> My Complaints
+    </a>
+    
 </nav>
 
         <div class="sidebar-footer">

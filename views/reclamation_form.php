@@ -64,4 +64,4 @@ $isEdit = isset($rec);
 <?php
 $content = ob_get_clean();
 $title = ($isEdit ? 'Edit Complaint' : 'New Complaint') . ' - ProxiGo';
-require __DIR__ . '/layout.php';
+require __DIR__ . '/layout_user.php';
