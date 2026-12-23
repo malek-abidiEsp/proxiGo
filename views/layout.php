@@ -182,6 +182,8 @@ th {
             <a href="index.php?action=dashboard">My space</a>
             <a href="index.php?action=profile">Mon Profil</a>
             <a href="index.php?action=reclamations">My complaints</a>
+            <a href="modules/commercants_produits/index.php">Shop</a>
+            <a href="modules/commercants_produits/index.php?c=maboutique">My shop</a>
         <?php endif; ?>
 
         <a href="index.php?action=my_events">My Events</a>
