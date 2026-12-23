@@ -51,6 +51,15 @@ abstract class Controller
         }
     }
 
+    /** Page réservée aux utilisateurs connectés */
+    protected function requireUser(): void
+    {
+        if (!is_logged()) {
+            $this->flash('error', 'Veuillez vous connecter pour continuer.');
+            $this->redirect(login_url());
+        }
+    }
+
     /** Back Office réservé aux administrateurs (session du projet commun ou login du module) */
     protected function requireAdmin(): void
     {

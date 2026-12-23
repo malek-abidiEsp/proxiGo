@@ -13,10 +13,13 @@
   <div class="row">
     <div class="<?= fcls($errors, 'nom') ?>"><label for="nom">Nom du produit *</label>
       <input type="text" id="nom" name="nom" value="<?= e(old($data, 'nom')) ?>"><?= err($errors, 'nom') ?></div>
-    <div class="<?= fcls($errors, 'categorie') ?>"><label for="categorie">Catégorie *</label>
-      <input type="text" id="categorie" name="categorie" list="cats" value="<?= e(old($data, 'categorie')) ?>">
-      <datalist id="cats"><option value="Épicerie"><option value="Boulangerie"><option value="Pâtisserie"><option value="Fruits secs"><option value="Parapharmacie"><option value="Boissons"></datalist>
-      <?= err($errors, 'categorie') ?></div>
+    <div class="<?= fcls($errors, 'id_categorie') ?>"><label for="id_categorie">Catégorie *</label>
+      <select id="id_categorie" name="id_categorie">
+        <option value="">— Choisir une catégorie —</option>
+        <?php foreach ($categories as $cat): ?>
+          <option value="<?= (int)$cat['id'] ?>" <?= (int)old($data, 'id_categorie', 0) === (int)$cat['id'] ? 'selected' : '' ?>><?= e($cat['nom']) ?></option>
+        <?php endforeach; ?>
+      </select><?= err($errors, 'id_categorie') ?></div>
   </div>
   <div class="row">
     <div class="<?= fcls($errors, 'prix') ?>"><label for="prix">Prix (DT) *</label>

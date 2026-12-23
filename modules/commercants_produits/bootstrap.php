@@ -6,6 +6,8 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 // Mode intégré : appelé depuis le index.php du projet commun (?module=commercants)
 define('PG_INTEGRATED', defined('PG_FROM_ROOT'));
 define('PG_BASE', PG_INTEGRATED ? 'index.php?module=commercants&' : 'index.php?');
+// Module placé dans <repo>/modules/commercants_produits : on réutilise le login du projet commun
+define('PG_IN_REPO', basename(dirname(__DIR__)) === 'modules' && is_file(dirname(__DIR__, 2) . '/index.php'));
 define('PG_ASSETS', PG_INTEGRATED ? 'modules/commercants_produits/assets/' : 'assets/');
 
 // Autoload : App\Controllers\Back\X  ->  app/Controllers/Back/X.php

@@ -81,5 +81,20 @@ function current_username(): string
     return '';
 }
 
-function login_url(): string  { return PG_INTEGRATED ? 'index.php?action=login'  : url('front', 'auth', 'login'); }
-function logout_url(): string { return PG_INTEGRATED ? 'index.php?action=logout' : url('front', 'auth', 'logout'); }
+function login_url(): string
+{
+    if (PG_INTEGRATED) return 'index.php?action=login';
+    return PG_IN_REPO ? '../../index.php?action=login' : url('front', 'auth', 'login');
+}
+
+function logout_url(): string
+{
+    if (PG_INTEGRATED) return 'index.php?action=logout';
+    return PG_IN_REPO ? '../../index.php?action=logout' : url('front', 'auth', 'logout');
+}
+
+/** Id de l'utilisateur connecté (session du projet commun ou login autonome du module) */
+function current_user_id(): int
+{
+    return (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? 0);
+}

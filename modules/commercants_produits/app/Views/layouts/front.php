@@ -16,6 +16,7 @@
     <a href="<?= e(url('front', 'boutique')) ?>"><img src="<?= e(asset('images/ProxiGo.png')) ?>" alt="ProxiGo"></a>
     <nav class="links">
       <a href="<?= e(url('front', 'boutique')) ?>">Catalogue</a>
+      <a href="<?= e(url('front', 'maboutique')) ?>">Ma boutique</a>
       <?php if (is_logged()): ?>
         <?php if (is_admin()): ?><a href="<?= e(url('back', 'commercant')) ?>">Back Office</a><?php endif; ?>
         <span><?= e(current_username()) ?></span>

@@ -18,6 +18,7 @@
       <nav>
         <a class="<?= ($active ?? '') === 'commercants' ? 'active' : '' ?>" href="<?= e(url('back', 'commercant')) ?>">🏪 Commerçants</a>
         <a class="<?= ($active ?? '') === 'produits' ? 'active' : '' ?>" href="<?= e(url('back', 'produit')) ?>">📦 Produits</a>
+        <a class="<?= ($active ?? '') === 'categories' ? 'active' : '' ?>" href="<?= e(url('back', 'categorie')) ?>">🏷️ Catégories</a>
         <a href="<?= e(url('front', 'boutique')) ?>">🌐 Voir le Front Office</a>
         <?php if (PG_INTEGRATED): ?><a href="index.php?action=admin">⬅ Espace admin</a><?php endif; ?>
       </nav>
