@@ -29,7 +29,7 @@ class CategorieController extends Controller
             $errors = $this->validate($data);
             if (!$errors) {
                 $this->model->create($data);
-                $this->flash('success', 'Catégorie ajoutée avec succès.');
+                $this->flash('success', 'Category added successfully.');
                 $this->redirect(self::url('back', 'categorie'));
             }
         }
@@ -40,7 +40,7 @@ class CategorieController extends Controller
     {
         $id = (int)($_GET['id'] ?? 0);
         $c = $this->model->find($id);
-        if (!$c) { http_response_code(404); exit('Catégorie introuvable.'); }
+        if (!$c) { http_response_code(404); exit('Category not found.'); }
         $data = $c; $errors = [];
         if ($this->isPost()) {
             $this->checkCsrf();
@@ -48,7 +48,7 @@ class CategorieController extends Controller
             $errors = $this->validate($data, $id);
             if (!$errors) {
                 $this->model->update($id, $data);
-                $this->flash('success', 'Catégorie modifiée avec succès.');
+                $this->flash('success', 'Category updated successfully.');
                 $this->redirect(self::url('back', 'categorie'));
             }
         }
@@ -63,10 +63,10 @@ class CategorieController extends Controller
         if ($this->model->find($id)) {
             $n = $this->model->countProduits($id);
             if ($n > 0) {
-                $this->flash('error', "Suppression impossible : $n produit(s) utilisent cette catégorie.");
+                $this->flash('error', "Deletion impossible: $n product(s) use this category.");
             } else {
                 $this->model->delete($id);
-                $this->flash('success', 'Catégorie supprimée.');
+                $this->flash('success', 'Category deleted.');
             }
         }
         $this->redirect(self::url('back', 'categorie'));
@@ -83,11 +83,11 @@ class CategorieController extends Controller
     private function validate(array $d, ?int $id = null): array
     {
         $v = (new Validator())
-            ->required('nom', $d['nom'], 'Le nom de la catégorie')
-            ->length('nom', $d['nom'], 'Le nom de la catégorie', 2, 60);
-        if (mb_strlen($d['description']) > 255) $v->add('description', 'La description ne doit pas dépasser 255 caractères.');
+            ->required('nom', $d['nom'], 'Category name')
+            ->length('nom', $d['nom'], 'Category name', 2, 60);
+        if (mb_strlen($d['description']) > 255) $v->add('description', 'The description must not exceed 255 characters.');
         if (!isset($v->errors()['nom']) && $this->model->exists($d['nom'], $id))
-            $v->add('nom', 'Cette catégorie existe déjà.');
+            $v->add('nom', 'This category already exists.');
         return $v->errors();
     }
 }

@@ -6,7 +6,7 @@ use PDO;
 
 class Commercant
 {
-    public const STATUTS = ['en_attente' => 'En attente', 'valide' => 'Validé', 'suspendu' => 'Suspendu'];
+    public const STATUTS = ['en_attente' => 'Pending', 'valide' => 'Approved', 'suspendu' => 'Suspended'];
 
     private PDO $db;
     public function __construct() { $this->db = Database::get(); }

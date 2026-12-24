@@ -30,7 +30,7 @@ class MaboutiqueController extends Controller
     public function create(): void
     {
         if ($this->model->findByUser(current_user_id())) {
-            $this->flash('error', 'Vous avez déjà une boutique.');
+            $this->flash('error', 'You already have a shop.');
             $this->redirect(self::url('front', 'maboutique'));
         }
         $data = []; $errors = [];
@@ -40,7 +40,7 @@ class MaboutiqueController extends Controller
             $errors = CommercantRules::validate($data, $this->model);
             if (!$errors) {
                 $this->model->createForUser(current_user_id(), $data);
-                $this->flash('success', "Votre boutique a été créée. Elle sera visible après validation par l'administrateur.");
+                $this->flash('success', "Your shop has been created. It will be visible after approval by the administrator.");
                 $this->redirect(self::url('front', 'maboutique'));
             }
         }
@@ -58,7 +58,7 @@ class MaboutiqueController extends Controller
             $errors = CommercantRules::validate($data, $this->model, (int)$c['id']);
             if (!$errors) {
                 $this->model->updateInfo((int)$c['id'], $data);
-                $this->flash('success', 'Informations de la boutique mises à jour.');
+                $this->flash('success', 'Shop information updated.');
                 $this->redirect(self::url('front', 'maboutique'));
             }
         }

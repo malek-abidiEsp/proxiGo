@@ -18,21 +18,21 @@ class CommercantRules
     public static function validate(array $d, Commercant $model, ?int $id = null): array
     {
         $v = (new Validator())
-            ->required('nom_boutique', $d['nom_boutique'], 'Le nom de la boutique')
-            ->length('nom_boutique', $d['nom_boutique'], 'Le nom de la boutique', 3, 100)
-            ->required('email', $d['email'], "L'email")
-            ->email('email', $d['email'], "L'email")
-            ->required('telephone', $d['telephone'], 'Le téléphone')
-            ->regex('telephone', $d['telephone'], '/^[2459]\d{7}$/', 'Le téléphone doit contenir 8 chiffres et commencer par 2, 4, 5 ou 9.')
-            ->required('ville', $d['ville'], 'La ville')
-            ->length('ville', $d['ville'], 'La ville', 2, 80)
-            ->required('adresse', $d['adresse'], "L'adresse")
-            ->length('adresse', $d['adresse'], "L'adresse", 5, 255);
-        if (mb_strlen($d['description']) > 1000) $v->add('description', 'La description ne doit pas dépasser 1000 caractères.');
+            ->required('nom_boutique', $d['nom_boutique'], 'Shop name')
+            ->length('nom_boutique', $d['nom_boutique'], 'Shop name', 3, 100)
+            ->required('email', $d['email'], 'Email')
+            ->email('email', $d['email'], 'Email')
+            ->required('telephone', $d['telephone'], 'Phone')
+            ->regex('telephone', $d['telephone'], '/^[2459]\d{7}$/', 'The phone number must have 8 digits and start with 2, 4, 5 or 9.')
+            ->required('ville', $d['ville'], 'City')
+            ->length('ville', $d['ville'], 'City', 2, 80)
+            ->required('adresse', $d['adresse'], 'Address')
+            ->length('adresse', $d['adresse'], 'Address', 5, 255);
+        if (mb_strlen($d['description']) > 1000) $v->add('description', 'The description must not exceed 1000 characters.');
         if (!isset($v->errors()['nom_boutique']) && $model->exists('nom_boutique', $d['nom_boutique'], $id))
-            $v->add('nom_boutique', 'Ce nom de boutique existe déjà.');
+            $v->add('nom_boutique', 'This shop name already exists.');
         if (!isset($v->errors()['email']) && $model->exists('email', $d['email'], $id))
-            $v->add('email', 'Cet email est déjà utilisé par une autre boutique.');
+            $v->add('email', 'This email is already used by another shop.');
         return $v->errors();
     }
 }

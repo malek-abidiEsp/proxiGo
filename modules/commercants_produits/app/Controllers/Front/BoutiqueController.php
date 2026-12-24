@@ -25,7 +25,7 @@ class BoutiqueController extends Controller
     public function commercant(): void
     {
         $c = (new Commercant())->find((int)($_GET['id'] ?? 0));
-        if (!$c || $c['statut'] !== 'valide') { http_response_code(404); exit('Boutique introuvable.'); }
+        if (!$c || $c['statut'] !== 'valide') { http_response_code(404); exit('Shop not found.'); }
         $this->render('front/commercant', [
             'c' => $c,
             'produits' => (new Produit())->catalogue('', '', (int)$c['id']),
@@ -36,7 +36,7 @@ class BoutiqueController extends Controller
     public function produit(): void
     {
         $p = (new Produit())->find((int)($_GET['id'] ?? 0));
-        if (!$p || (int)$p['actif'] !== 1 || $p['statut_commercant'] !== 'valide') { http_response_code(404); exit('Produit introuvable.'); }
+        if (!$p || (int)$p['actif'] !== 1 || $p['statut_commercant'] !== 'valide') { http_response_code(404); exit('Product not found.'); }
         $this->render('front/produit', ['p' => $p]);
     }
 }

@@ -3,40 +3,40 @@
 (function () {
   const rules = {
     commercant: {
-      nom_boutique: v => v.length < 3 || v.length > 100 ? 'Le nom de la boutique doit contenir entre 3 et 100 caractères.' : '',
-      email: v => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? "L'email n'est pas valide." : '',
-      telephone: v => !/^[2459]\d{7}$/.test(v) ? 'Le téléphone doit contenir 8 chiffres et commencer par 2, 4, 5 ou 9.' : '',
-      ville: v => v.length < 2 || v.length > 80 ? 'La ville doit contenir entre 2 et 80 caractères.' : '',
-      adresse: v => v.length < 5 || v.length > 255 ? "L'adresse doit contenir entre 5 et 255 caractères." : '',
-      description: v => v.length > 1000 ? 'La description ne doit pas dépasser 1000 caractères.' : '',
+      nom_boutique: v => v.length < 3 || v.length > 100 ? 'Shop name must be between 3 and 100 characters.' : '',
+      email: v => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? 'Email is not valid.' : '',
+      telephone: v => !/^[2459]\d{7}$/.test(v) ? 'Phone must have 8 digits and start with 2, 4, 5 or 9.' : '',
+      ville: v => v.length < 2 || v.length > 80 ? 'City must be between 2 and 80 characters.' : '',
+      adresse: v => v.length < 5 || v.length > 255 ? 'Address must be between 5 and 255 characters.' : '',
+      description: v => v.length > 1000 ? 'Description must not exceed 1000 characters.' : '',
     },
     produit: {
-      id_commercant: v => !v ? 'Veuillez choisir un commerçant.' : '',
-      nom: v => v.length < 2 || v.length > 120 ? 'Le nom du produit doit contenir entre 2 et 120 caractères.' : '',
-      id_categorie: v => !v ? 'Veuillez choisir une catégorie.' : '',
-      prix: v => !(parseFloat(v.replace(',', '.')) >= 0.001) ? 'Le prix doit être un nombre positif.' : '',
+      id_commercant: v => !v ? 'Please choose a merchant.' : '',
+      nom: v => v.length < 2 || v.length > 120 ? 'Product name must be between 2 and 120 characters.' : '',
+      id_categorie: v => !v ? 'Please choose a category.' : '',
+      prix: v => !(parseFloat(v.replace(',', '.')) >= 0.001) ? 'Price must be a positive number.' : '',
       prix_promo: (v, f) => {
         if (v === '') return '';
         const p = parseFloat(v.replace(',', '.')), n = parseFloat((f.prix.value || '').replace(',', '.'));
-        if (!(p >= 0.001)) return 'Le prix promo doit être un nombre positif.';
-        return n && p >= n ? 'Le prix promo doit être inférieur au prix normal.' : '';
+        if (!(p >= 0.001)) return 'Promo price must be a positive number.';
+        return n && p >= n ? 'Promo price must be lower than the regular price.' : '';
       },
-      stock: v => !/^\d+$/.test(v) ? 'Le stock doit être un entier supérieur ou égal à 0.' : '',
-      description: v => v.length > 1000 ? 'La description ne doit pas dépasser 1000 caractères.' : '',
+      stock: v => !/^\d+$/.test(v) ? 'Stock must be an integer greater than or equal to 0.' : '',
+      description: v => v.length > 1000 ? 'Description must not exceed 1000 characters.' : '',
       image: (v, f) => {
         const file = f.image && f.image.files[0];
         if (!file) return '';
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Format accepté : JPG, PNG ou WEBP.';
-        return file.size > 2 * 1024 * 1024 ? "L'image ne doit pas dépasser 2 Mo." : '';
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Accepted formats: JPG, PNG or WEBP.';
+        return file.size > 2 * 1024 * 1024 ? 'The image must not exceed 2 MB.' : '';
       },
     },
     categorie: {
-      nom: v => v.length < 2 || v.length > 60 ? 'Le nom de la catégorie doit contenir entre 2 et 60 caractères.' : '',
-      description: v => v.length > 255 ? 'La description ne doit pas dépasser 255 caractères.' : '',
+      nom: v => v.length < 2 || v.length > 60 ? 'Category name must be between 2 and 60 characters.' : '',
+      description: v => v.length > 255 ? 'Description must not exceed 255 characters.' : '',
     },
     login: {
-      login: v => v === '' ? 'Identifiant obligatoire.' : '',
-      password: v => v === '' ? 'Mot de passe obligatoire.' : '',
+      login: v => v === '' ? 'Username or email is required.' : '',
+      password: v => v === '' ? 'Password is required.' : '',
     },
   };
 

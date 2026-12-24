@@ -45,7 +45,7 @@ class ProduitController extends Controller
                 $data['image'] = $this->upload($errors);
                 if (!$errors) {
                     $this->model->create($data);
-                    $this->flash('success', 'Produit ajouté avec succès.');
+                    $this->flash('success', 'Product added successfully.');
                     $this->redirect(self::url('back', 'produit'));
                 }
             }
@@ -57,7 +57,7 @@ class ProduitController extends Controller
     {
         $id = (int)($_GET['id'] ?? 0);
         $p = $this->model->find($id);
-        if (!$p) { http_response_code(404); exit('Produit introuvable.'); }
+        if (!$p) { http_response_code(404); exit('Product not found.'); }
         $data = $p; $errors = [];
         if ($this->isPost()) {
             $this->checkCsrf();
@@ -69,7 +69,7 @@ class ProduitController extends Controller
                     $data['image'] = $img ?? $p['image'];
                     if ($img && $p['image']) $this->removeFile($p['image']);
                     $this->model->update($id, $data);
-                    $this->flash('success', 'Produit modifié avec succès.');
+                    $this->flash('success', 'Product updated successfully.');
                     $this->redirect(self::url('back', 'produit'));
                 }
             }
@@ -85,10 +85,10 @@ class ProduitController extends Controller
         $p = $this->model->find($id);
         if ($p) {
             if ((int)$p['actif'] === 0 && $p['statut_commercant'] !== 'valide') {
-                $this->flash('error', "Impossible d'activer ce produit : le commerçant n'est pas validé.");
+                $this->flash('error', "Cannot activate this product: the merchant is not approved.");
             } else {
                 $this->model->toggle($id);
-                $this->flash('success', 'Visibilité du produit mise à jour.');
+                $this->flash('success', 'Product visibility updated.');
             }
         }
         $this->redirect(self::url('back', 'produit'));
@@ -102,7 +102,7 @@ class ProduitController extends Controller
         if ($p) {
             if ($p['image']) $this->removeFile($p['image']);
             $this->model->delete($id);
-            $this->flash('success', 'Produit supprimé.');
+            $this->flash('success', 'Product deleted.');
         }
         $this->redirect(self::url('back', 'produit'));
     }
@@ -141,36 +141,36 @@ class ProduitController extends Controller
     private function validate(array $d, ?int $id = null): array
     {
         $v = (new Validator())
-            ->required('nom', $d['nom'], 'Le nom du produit')
-            ->length('nom', $d['nom'], 'Le nom du produit', 2, 120)
-            ->required('prix', $d['prix'], 'Le prix')
-            ->number('prix', $d['prix'], 'Le prix', 0.001)
-            ->required('stock', $d['stock'], 'Le stock')
-            ->integer('stock', $d['stock'], 'Le stock', 0);
+            ->required('nom', $d['nom'], 'Product name')
+            ->length('nom', $d['nom'], 'Product name', 2, 120)
+            ->required('prix', $d['prix'], 'Price')
+            ->number('prix', $d['prix'], 'Price', 0.001)
+            ->required('stock', $d['stock'], 'Stock')
+            ->integer('stock', $d['stock'], 'Stock', 0);
 
         // La catégorie doit exister (clé étrangère produit.id_categorie)
         if ($d['id_categorie'] <= 0 || !$this->categories->find($d['id_categorie']))
-            $v->add('id_categorie', 'Veuillez choisir une catégorie.');
+            $v->add('id_categorie', 'Please choose a category.');
 
-        if (mb_strlen($d['description']) > 1000) $v->add('description', 'La description ne doit pas dépasser 1000 caractères.');
+        if (mb_strlen($d['description']) > 1000) $v->add('description', 'The description must not exceed 1000 characters.');
 
         // Règle métier 1 : le prix promo doit être strictement inférieur au prix
         if ($d['prix_promo'] !== '') {
-            $v->number('prix_promo', $d['prix_promo'], 'Le prix promo', 0.001);
+            $v->number('prix_promo', $d['prix_promo'], 'Promo price', 0.001);
             if (!isset($v->errors()['prix']) && !isset($v->errors()['prix_promo']) && (float)$d['prix_promo'] >= (float)$d['prix'])
-                $v->add('prix_promo', 'Le prix promo doit être inférieur au prix normal.');
+                $v->add('prix_promo', 'The promo price must be lower than the regular price.');
         }
 
         // Règle métier 2 : commerçant obligatoire ; un produit ne peut être actif que si le commerçant est validé
         $c = $d['id_commercant'] > 0 ? $this->commercants->find($d['id_commercant']) : null;
         if (!$c) {
-            $v->add('id_commercant', 'Veuillez choisir un commerçant.');
+            $v->add('id_commercant', 'Please choose a merchant.');
         } else {
             if ($d['actif'] === 1 && $c['statut'] !== 'valide')
-                $v->add('actif', "Ce produit ne peut pas être activé : le commerçant « {$c['nom_boutique']} » n'est pas validé.");
+                $v->add('actif', "This product cannot be activated: the merchant \"{$c['nom_boutique']}\" is not approved.");
             // Règle métier 3 : nom de produit unique par commerçant
             if (!isset($v->errors()['nom']) && $this->model->exists($d['id_commercant'], $d['nom'], $id))
-                $v->add('nom', 'Ce commerçant possède déjà un produit avec ce nom.');
+                $v->add('nom', 'This merchant already has a product with this name.');
         }
         return $v->errors();
     }
@@ -181,15 +181,15 @@ class ProduitController extends Controller
         if (empty($_FILES['image']) || $_FILES['image']['error'] === UPLOAD_ERR_NO_FILE) return null;
         $f = $_FILES['image'];
         $cfg = Database::config();
-        if ($f['error'] !== UPLOAD_ERR_OK) { $errors['image'] = "Erreur lors de l'envoi de l'image."; return null; }
-        if ($f['size'] > $cfg['max_image_size']) { $errors['image'] = "L'image ne doit pas dépasser 2 Mo."; return null; }
+        if ($f['error'] !== UPLOAD_ERR_OK) { $errors['image'] = "Error while uploading the image."; return null; }
+        if ($f['size'] > $cfg['max_image_size']) { $errors['image'] = "The image must not exceed 2 MB."; return null; }
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
         $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$mime] ?? null;
-        if (!$ext) { $errors['image'] = 'Format accepté : JPG, PNG ou WEBP.'; return null; }
+        if (!$ext) { $errors['image'] = 'Accepted formats: JPG, PNG or WEBP.'; return null; }
         $name = bin2hex(random_bytes(12)) . '.' . $ext;
         if (!is_dir($cfg['upload_dir'])) mkdir($cfg['upload_dir'], 0775, true);
         if (!move_uploaded_file($f['tmp_name'], $cfg['upload_dir'] . $name)) {
-            $errors['image'] = "Impossible d'enregistrer l'image.";
+            $errors['image'] = "Unable to save the image.";
             return null;
         }
         return $name;

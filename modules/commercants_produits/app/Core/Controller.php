@@ -47,7 +47,7 @@ abstract class Controller
         $t = $_POST['csrf'] ?? '';
         if (!is_string($t) || !hash_equals($_SESSION['pg_csrf'] ?? '', $t)) {
             http_response_code(419);
-            exit('Session expirée ou requête invalide (CSRF).');
+            exit('Session expired or invalid request (CSRF).');
         }
     }
 
@@ -55,7 +55,7 @@ abstract class Controller
     protected function requireUser(): void
     {
         if (!is_logged()) {
-            $this->flash('error', 'Veuillez vous connecter pour continuer.');
+            $this->flash('error', 'Please log in to continue.');
             $this->redirect(login_url());
         }
     }
@@ -64,7 +64,7 @@ abstract class Controller
     protected function requireAdmin(): void
     {
         if (!is_admin()) {
-            $this->flash('error', 'Accès réservé aux administrateurs.');
+            $this->flash('error', 'Access reserved for administrators.');
             $this->redirect(login_url());
         }
     }
