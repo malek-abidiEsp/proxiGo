@@ -17,7 +17,7 @@ class Router
 
         if ($a === '' || !class_exists($class) || !$this->isAction($class, $a)) {
             http_response_code(404);
-            exit('Page introuvable.');
+            exit('Page not found.');
         }
         (new $class())->$a();
     }

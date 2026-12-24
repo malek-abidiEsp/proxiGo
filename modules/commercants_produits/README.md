@@ -61,3 +61,11 @@ database/            commerce.sql
 ## Mise à jour : catégories et « Ma boutique »
 - **Catégories** : nouvelle entité `categorie` (CRUD Back Office) liée à `produit.id_categorie` (clé étrangère). Règles : nom unique, suppression refusée si des produits l'utilisent. Base existante : exécuter `database/migration_categories.sql` une seule fois ; installation neuve : `database/commerce.sql`.
 - **Ma boutique** (Front Office) : un utilisateur connecté crée sa boutique (statut « en attente »), l'admin la valide dans le Back Office. Une boutique par compte.
+
+## Installation automatique de la base
+Aucun import SQL n'est nécessaire : au premier accès, `app/Core/Installer.php` crée les tables `commercant`, `categorie` et `produit`
+(avec les clés étrangères), met de côté l'ancienne table `produit` de l'ancien module (renommée `produit_ancien_...`), migre l'ancienne structure
+si besoin et insère des données de démonstration quand les tables viennent d'être créées. Les fichiers `database/*.sql` restent fournis à titre de référence.
+
+## Language
+The whole interface (menus, forms, validation messages, demo data) is in English. `database/translate_demo_data_en.sql` translates demo data already present in an existing database.

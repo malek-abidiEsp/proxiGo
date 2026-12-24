@@ -28,8 +28,10 @@ class Database
                 ]);
             } catch (PDOException $e) {
                 http_response_code(500);
-                exit('Erreur de connexion à la base de données.');
+                exit('Database connection error.');
             }
+            // Crée les tables du module si elles n'existent pas encore (aucun import SQL manuel)
+            Installer::ensure(self::$pdo);
         }
         return self::$pdo;
     }

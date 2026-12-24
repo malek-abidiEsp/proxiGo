@@ -2,8 +2,8 @@
 /** Échappement HTML (anti-XSS) */
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 
-/** Prix au format tunisien : 18,500 DT */
-function dt($v): string { return number_format((float)$v, 3, ',', ' ') . ' DT'; }
+/** Price format: 18.500 TND */
+function dt($v): string { return number_format((float)$v, 3, '.', ',') . ' TND'; }
 
 /** Ancienne valeur d'un champ de formulaire */
 function old(array $data, string $k, $default = '') { return $data[$k] ?? $default; }
@@ -44,6 +44,8 @@ function categorie_slug(string $c): string
         'boisson' => 'boissons', 'fruit-sec' => 'fruits-secs', 'fruits-sec' => 'fruits-secs',
         'viennoiserie' => 'boulangerie', 'viennoiseries' => 'boulangerie', 'pain' => 'boulangerie',
         'pharmacie' => 'parapharmacie', 'gateau' => 'patisserie', 'gateaux' => 'patisserie',
+        'grocery' => 'epicerie', 'bakery' => 'boulangerie', 'pastry' => 'patisserie', 'dried-fruits' => 'fruits-secs',
+        'health-care' => 'parapharmacie', 'health-beauty' => 'parapharmacie', 'drinks' => 'boissons', 'beverages' => 'boissons',
     ];
     $s = $alias[$s] ?? $s;
     return in_array($s, ['epicerie', 'boulangerie', 'patisserie', 'fruits-secs', 'parapharmacie', 'boissons'], true) ? $s : 'default';

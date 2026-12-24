@@ -21,9 +21,9 @@ class AuthController extends Controller
             $st->execute([$login, $login]);
             $u = $st->fetch();
             if (!$u || !password_verify($pass, $u['password'])) {
-                $error = 'Identifiants incorrects.';
+                $error = 'Incorrect credentials.';
             } elseif ((int)$u['is_banned'] === 1) {
-                $error = 'Ce compte est suspendu.';
+                $error = 'This account is suspended.';
             } else {
                 session_regenerate_id(true);
                 $_SESSION['user'] = ['id' => (int)$u['id'], 'username' => $u['username'], 'role_id' => (int)$u['role_id']];

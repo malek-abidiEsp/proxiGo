@@ -9,6 +9,6 @@
       <?php else: ?><?= e(dt($p['prix'])) ?><?php endif; ?>
     </span>
     <span><span class="pg-chip"><?= e($p['categorie']) ?></span>
-      <?php if ((int)$p['stock'] === 0): ?><span class="pg-badge ko">Rupture de stock</span><?php endif; ?></span>
+      <?php if ((int)$p['stock'] === 0): ?><span class="pg-badge ko">Out of stock</span><?php endif; ?></span>
   </div>
 </a>

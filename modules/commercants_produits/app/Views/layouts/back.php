@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,15 +16,15 @@
     <aside class="pg-sidebar">
       <img src="<?= e(asset('images/ProxiGo.png')) ?>" alt="ProxiGo">
       <nav>
-        <a class="<?= ($active ?? '') === 'commercants' ? 'active' : '' ?>" href="<?= e(url('back', 'commercant')) ?>">🏪 Commerçants</a>
-        <a class="<?= ($active ?? '') === 'produits' ? 'active' : '' ?>" href="<?= e(url('back', 'produit')) ?>">📦 Produits</a>
-        <a class="<?= ($active ?? '') === 'categories' ? 'active' : '' ?>" href="<?= e(url('back', 'categorie')) ?>">🏷️ Catégories</a>
-        <a href="<?= e(url('front', 'boutique')) ?>">🌐 Voir le Front Office</a>
-        <?php if (PG_INTEGRATED): ?><a href="index.php?action=admin">⬅ Espace admin</a><?php endif; ?>
+        <a class="<?= ($active ?? '') === 'commercants' ? 'active' : '' ?>" href="<?= e(url('back', 'commercant')) ?>">🏪 Merchants</a>
+        <a class="<?= ($active ?? '') === 'produits' ? 'active' : '' ?>" href="<?= e(url('back', 'produit')) ?>">📦 Products</a>
+        <a class="<?= ($active ?? '') === 'categories' ? 'active' : '' ?>" href="<?= e(url('back', 'categorie')) ?>">🏷️ Categories</a>
+        <a href="<?= e(url('front', 'boutique')) ?>">🌐 View Front Office</a>
+        <?php if (PG_INTEGRATED): ?><a href="index.php?action=admin">⬅ Admin area</a><?php endif; ?>
       </nav>
       <div class="foot">
-        Connecté : <b><?= e(current_username()) ?></b><br>
-        <a href="<?= e(logout_url()) ?>">Déconnexion</a>
+        Logged in: <b><?= e(current_username()) ?></b><br>
+        <a href="<?= e(logout_url()) ?>">Log out</a>
       </div>
     </aside>
     <section class="pg-main">
