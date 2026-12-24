@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -572,6 +572,96 @@ select option {
         min-width: 600px;
     }
 }
+
+/* Partnership module compatibility with the shared dark theme */
+.partnership-content .card { overflow-x: auto; }
+.partnership-content .stat-card .value.green { color: var(--admin-green); }
+.partnership-content .badge-active { background: #153322; color: #79d99b; }
+.partnership-content .badge-inactive,
+.partnership-content .badge-expired { background: #351818; color: #ff9eae; }
+.partnership-content .badge-renewed { background: #252044; color: #b5a3ff; }
+.partnership-content .badge-upcoming { background: #182039; color: #bcd3ff; }
+.partnership-content .badge-expiring-soon,
+.partnership-content .badge-expiring_soon { background: #3a2d15; color: #fcd38a; }
+.partnership-content .btn-success { background: var(--admin-green); border-color: var(--admin-green); color: #06131e; }
+.partnership-content .btn-success:hover { background: #73eac1; border-color: #73eac1; }
+.partnership-content .partner-form-heading h2,
+.partnership-content .contract-form-heading h2,
+.partnership-content .renew-heading h2,
+.partnership-content .tracking-heading h2,
+.partnership-content .partner-form-section h3,
+.partnership-content .contract-form-section h3,
+.partnership-content .renew-section h3,
+.partnership-content .renew-summary .summary-title,
+.partnership-content .tracking-partner,
+.partnership-content .partner-name { color: var(--admin-text); }
+.partnership-content .partner-form-heading p,
+.partnership-content .contract-form-heading p,
+.partnership-content .renew-heading p,
+.partnership-content .tracking-heading p,
+.partnership-content .field-help,
+.partnership-content .tracking-description { color: var(--admin-muted); }
+.partnership-content .partner-field label,
+.partnership-content .contract-field label,
+.partnership-content .renew-field label { color: var(--admin-text); }
+.partnership-content .partner-field input:not([type=hidden]),
+.partnership-content .contract-field input:not([type=hidden]),
+.partnership-content .renew-field input,
+.partnership-content .partner-field select,
+.partnership-content .contract-field select {
+    background: #0b1425;
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+    color-scheme: dark;
+}
+.partnership-content .renew-summary,
+.partnership-content .partner-filters,
+.partnership-content .contract-filters,
+.partnership-content .filters-bar { background: #101d35; border-color: var(--admin-border); }
+.partnership-content .partner-form-info,
+.partnership-content .contract-form-info,
+.partnership-content .tracking-notice,
+.partnership-content .renew-info { background: #182039; color: #bcd3ff; border-color: var(--admin-border); }
+.partnership-content .partner-form-actions,
+.partnership-content .contract-form-actions,
+.partnership-content .renew-actions { border-color: var(--admin-border); }
+.partnership-content .tracking-table tbody tr:hover { background: rgba(69,230,220,.035); }
+
+
+/* Partnership module - Dark theme fix */
+.partnership-content select {
+    background: #0b1425 !important;
+    color: #e6edf8 !important;
+    border: 1px solid #292d40 !important;
+    color-scheme: dark;
+}
+
+.partnership-content select option {
+    background: #101d35;
+    color: #e6edf8;
+}
+
+.partnership-content table tbody tr {
+    background: transparent !important;
+}
+
+.partnership-content table tbody tr td {
+    background: transparent !important;
+}
+
+.partnership-content table tbody tr:hover {
+    background: #1a2941 !important;
+}
+
+.partnership-content table tbody tr:hover td {
+    background: transparent !important;
+}
+
+.partnership-content .btn-outline {
+    color: #e6edf8 !important;
+    border-color: #34435c !important;
+}
+
 </style>
 </head>
 
@@ -630,6 +720,38 @@ select option {
                 <span class="icon">&#127978;</span> Merchants &amp; Products
             </a>
 
+            <a href="index.php?action=admin_partners"
+               class="<?= $activePage === 'partners' ? 'active' : '' ?>">
+
+                <span class="icon">&#129309;</span>
+                Partners
+
+            </a>
+
+            <a href="index.php?action=admin_contracts"
+               class="<?= $activePage === 'contracts' ? 'active' : '' ?>">
+
+                <span class="icon">&#128196;</span>
+                Contracts
+
+            </a>
+
+            <a href="index.php?action=admin_partnership_tracking"
+               class="<?= in_array($activePage, ['partnership_tracking', 'tracking'], true) ? 'active' : '' ?>">
+
+                <span class="icon">&#128202;</span>
+                Partnership tracking
+
+            </a>
+
+            <a href="index.php?action=admin_renewals"
+               class="<?= $activePage === 'renewals' ? 'active' : '' ?>">
+
+                <span class="icon">&#8635;</span>
+                Renewals
+
+            </a>
+
             <a href="index.php?action=dashboard">
                 <span class="icon">&#8617;</span> Back to frontoffice
             </a>
@@ -648,7 +770,7 @@ select option {
             <span class="env-tag">PROXIGO BACKOFFICE</span>
         </div>
 
-        <div class="content">
+        <div class="content<?= in_array($activePage, ['partners', 'contracts', 'partnership_tracking', 'tracking', 'renewals'], true) ? ' partnership-content' : '' ?>">
             <?= $content ?>
         </div>
     </div>

@@ -59,6 +59,10 @@ body {
 .container.wide {
     max-width: 1000px;
 }
+.container.wide.partners-public {
+    width: min(90%, 1000px);
+    box-sizing: border-box;
+}
 .container h1 {
     margin-bottom: 25px;
 }
@@ -176,6 +180,7 @@ th {
     <a href="index.php?action=events">Events</a>
 
     <?php if (!empty($_SESSION['user_id'])): ?>
+        <a href="index.php?action=user_partners">Our Partners</a>
         <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
             <a href="index.php?action=admin">Admin panel</a>
         <?php else: ?>
