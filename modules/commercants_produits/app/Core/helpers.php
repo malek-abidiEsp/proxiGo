@@ -95,6 +95,13 @@ function logout_url(): string
     return PG_IN_REPO ? '../../index.php?action=logout' : url('front', 'auth', 'logout');
 }
 
+/** Lien vers le Back Office du module : version intégrée (avec la sidebar du projet) quand le module est dans le repo commun */
+function admin_url(): string
+{
+    if (PG_INTEGRATED) return url('back', 'commercant');
+    return PG_IN_REPO ? '../../index.php?module=commercants&area=back' : url('back', 'commercant');
+}
+
 /** Id de l'utilisateur connecté (session du projet commun ou login autonome du module) */
 function current_user_id(): int
 {

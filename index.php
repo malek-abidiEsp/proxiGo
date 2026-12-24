@@ -1,5 +1,10 @@
 <?php
 declare(strict_types=1);
+if (($_GET['module'] ?? '') === 'commercants') {
+    define('PG_FROM_ROOT', true);
+    require __DIR__ . '/modules/commercants_produits/bootstrap.php';
+    exit;
+}
     
 if (isset($_GET['controller'])) {
     $controllerName = $_GET['controller'];

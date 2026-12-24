@@ -17,7 +17,33 @@ abstract class Controller
         ob_start();
         require __DIR__ . "/../Views/$view.php";
         $content = ob_get_clean();
+        if ($layout === 'back' && PG_INTEGRATED && is_file(PG_ROOT . '/views/layout_admin.php')) {
+            $this->renderInGroupLayout($content, $flash, $data);
+            return;
+        }
         require __DIR__ . "/../Views/layouts/$layout.php";
+    }
+
+    /**
+     * Back Office intégré : la page est affichée dans views/layout_admin.php du projet commun,
+     * donc la sidebar du groupe (Dashboard, Users, Events...) reste visible.
+     */
+    private function renderInGroupLayout(string $body, ?array $flash, array $data): void
+    {
+        $active = $data['active'] ?? '';
+        $tabs = '';
+        foreach ([['commercants', 'commercant', 'Merchants'], ['produits', 'produit', 'Products'], ['categories', 'categorie', 'Categories']] as [$k, $c, $label]) {
+            $tabs .= '<a class="pg-btn sm' . ($active === $k ? '' : ' outline') . '" href="' . e(self::url('back', $c)) . '">' . $label . '</a> ';
+        }
+        $flashHtml = $flash ? '<div class="pg-alert ' . e($flash['type']) . '">' . e($flash['msg']) . '</div>' : '';
+
+        $content = '<link rel="stylesheet" href="' . e(asset('CSS/commerce.css')) . '">'
+            . '<div class="pg"><div style="margin-bottom:18px">' . $tabs . '</div>' . $flashHtml . $body . '</div>'
+            . '<script src="' . e(asset('js/validation.js')) . '"></script>';
+        $title = 'Merchants & Products';
+        $activePage = 'merchants';
+        $user = new PgUser(current_username());
+        require PG_ROOT . '/views/layout_admin.php';
     }
 
     protected function redirect(string $url): void

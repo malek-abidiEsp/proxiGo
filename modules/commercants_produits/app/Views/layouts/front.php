@@ -18,7 +18,7 @@
       <a href="<?= e(url('front', 'boutique')) ?>">Catalog</a>
       <a href="<?= e(url('front', 'maboutique')) ?>">My shop</a>
       <?php if (is_logged()): ?>
-        <?php if (is_admin()): ?><a href="<?= e(url('back', 'commercant')) ?>">Back Office</a><?php endif; ?>
+        <?php if (is_admin()): ?><a href="<?= e(admin_url()) ?>">Back Office</a><?php endif; ?>
         <span><?= e(current_username()) ?></span>
         <a class="pg-btn sm outline" href="<?= e(logout_url()) ?>">Log out</a>
       <?php else: ?>
