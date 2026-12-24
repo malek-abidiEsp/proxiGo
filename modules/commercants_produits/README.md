@@ -69,3 +69,6 @@ si besoin et insère des données de démonstration quand les tables viennent d'
 
 ## Language
 The whole interface (menus, forms, validation messages, demo data) is in English. `database/translate_demo_data_en.sql` translates demo data already present in an existing database.
+
+## Back Office dans le layout du projet commun
+Quand le module est appelé via `index.php?module=commercants` (bloc ajouté dans le index.php racine), ses pages Back Office s'affichent dans `views/layout_admin.php` du projet : la sidebar du groupe reste visible. Sans ce bloc, le module garde son propre layout.
