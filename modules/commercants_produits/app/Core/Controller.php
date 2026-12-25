@@ -35,6 +35,7 @@ abstract class Controller
         foreach ([['commercants', 'commercant', 'Merchants'], ['produits', 'produit', 'Products'], ['categories', 'categorie', 'Categories']] as [$k, $c, $label]) {
             $tabs .= '<a class="pg-btn sm' . ($active === $k ? '' : ' outline') . '" href="' . e(self::url('back', $c)) . '">' . $label . '</a> ';
         }
+        $tabs .= '<a class="pg-btn sm outline" style="margin-left:14px" href="' . e(self::url('front', 'boutique')) . '">🌐 View Front Office</a>';
         $flashHtml = $flash ? '<div class="pg-alert ' . e($flash['type']) . '">' . e($flash['msg']) . '</div>' : '';
 
         $content = '<link rel="stylesheet" href="' . e(asset('CSS/commerce.css')) . '">'
