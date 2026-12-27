@@ -86,17 +86,17 @@ switch ($action) {
     case 'events':
     $events = $evenementController->getPublishedEvenements();
  
-    if (($_SESSION['role'] ?? '') === 'admin') {
-    $user = $authController->findById((int) $_SESSION['user_id']);
+    if (!empty($_SESSION['user_id'])) {
+        $user = $authController->findById((int) $_SESSION['user_id']);
 
-    if (!$user) {
-        $authController->logout();
-        header('Location: index.php?action=login');
-        exit;
+        if (!$user) {
+            $authController->logout();
+            header('Location: index.php?action=login');
+            exit;
+        }
+
+        $csrfToken = $authController->getCsrfToken();
     }
-
-    $csrfToken = $authController->getCsrfToken();
-}
     $title = 'Events | ProxiGo';
     $activePage = 'events';
 
@@ -106,6 +106,8 @@ switch ($action) {
 
     if (($_SESSION['role'] ?? '') === 'admin') {
         require __DIR__ . '/views/layout_admin.php';
+    } elseif (!empty($_SESSION['user_id'])) {
+        require __DIR__ . '/views/layout_user.php';
     } else {
         require __DIR__ . '/views/layout.php';
     }

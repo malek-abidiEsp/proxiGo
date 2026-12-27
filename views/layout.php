@@ -1,4 +1,17 @@
 ﻿<?php
+if (!empty($_SESSION['user_id']) && ($_SESSION['role'] ?? '') !== 'admin') {
+    if (!isset($user)) {
+        $user = $authController->findById((int) $_SESSION['user_id']);
+    }
+    if (!isset($csrfToken)) {
+        $csrfToken = $authController->getCsrfToken();
+    }
+    if (!isset($activePage)) {
+        $activePage = '';
+    }
+    require __DIR__ . '/layout_user.php';
+    return;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
