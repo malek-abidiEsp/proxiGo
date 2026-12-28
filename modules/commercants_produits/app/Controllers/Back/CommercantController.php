@@ -20,8 +20,11 @@ class CommercantController extends Controller
     {
         $q = trim($_GET['q'] ?? '');
         $s = $_GET['statut'] ?? '';
+        $sort = clean_sort((string)($_GET['sort'] ?? ''), ['nom', 'ville', 'statut', 'produits', 'date'], 'date');
+        $dir = isset($_GET['sort']) ? clean_dir((string)($_GET['dir'] ?? 'asc')) : 'desc';
         $this->render('back/commercants/index', [
-            'commercants' => $this->model->all($q, $s),
+            'commercants' => $this->model->all($q, $s, $sort, $dir),
+            'sort' => $sort, 'dir' => $dir,
             'stats' => $this->model->stats(),
             'pstats' => (new Produit())->stats(),
             'q' => $q, 'statut' => $s, 'active' => 'commercants',

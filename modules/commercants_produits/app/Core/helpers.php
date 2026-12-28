@@ -107,3 +107,27 @@ function current_user_id(): int
 {
     return (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? 0);
 }
+
+/** Champs cachés d'un formulaire GET : gardent le routage (y compris ?module=commercants en mode intégré) */
+function route_fields(string $area, string $c): string
+{
+    $m = PG_INTEGRATED ? '<input type="hidden" name="module" value="commercants">' : '';
+    return $m . '<input type="hidden" name="area" value="' . e($area) . '"><input type="hidden" name="c" value="' . e($c) . '">';
+}
+
+/** Valeur de tri autorisée (liste blanche) */
+function clean_sort(string $sort, array $allowed, string $default): string
+{
+    return in_array($sort, $allowed, true) ? $sort : $default;
+}
+
+function clean_dir(string $dir): string { return strtolower($dir) === 'asc' ? 'asc' : 'desc'; }
+
+/** Titre de colonne cliquable pour trier (conserve les autres paramètres : recherche, filtres...) */
+function sort_link(string $label, string $key, string $sort, string $dir): string
+{
+    $next = ($sort === $key && $dir === 'asc') ? 'desc' : 'asc';
+    $arrow = $sort === $key ? ($dir === 'asc' ? ' ▲' : ' ▼') : '';
+    $params = array_merge($_GET, ['sort' => $key, 'dir' => $next]);
+    return '<a href="?' . e(http_build_query($params)) . '" style="color:inherit">' . e($label) . $arrow . '</a>';
+}

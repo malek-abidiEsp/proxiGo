@@ -12,7 +12,7 @@
 </div>
 
 <form method="get" class="pg-searchbar">
-  <input type="hidden" name="area" value="back"><input type="hidden" name="c" value="commercant">
+  <?= route_fields('back', 'commercant') ?>
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search (shop, city, email)…">
   <select name="statut">
     <option value="">All statuses</option>
@@ -25,7 +25,7 @@
 
 <div class="pg-panel">
 <table>
-  <thead><tr><th>Shop</th><th>Contact</th><th>City</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead>
+  <thead><tr><th><?= sort_link('Shop', 'nom', $sort, $dir) ?></th><th>Contact</th><th><?= sort_link('City', 'ville', $sort, $dir) ?></th><th><?= sort_link('Products', 'produits', $sort, $dir) ?></th><th><?= sort_link('Status', 'statut', $sort, $dir) ?></th><th>Actions</th></tr></thead>
   <tbody>
   <?php if (!$commercants): ?>
     <tr><td colspan="6" class="pg-empty">No merchants found.</td></tr>

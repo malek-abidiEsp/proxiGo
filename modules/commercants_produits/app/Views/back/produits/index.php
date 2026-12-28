@@ -4,7 +4,7 @@
 </div>
 
 <form method="get" class="pg-searchbar">
-  <input type="hidden" name="area" value="back"><input type="hidden" name="c" value="produit">
+  <?= route_fields('back', 'produit') ?>
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search (product, category, shop)…">
   <select name="commercant">
     <option value="0">All merchants</option>
@@ -17,7 +17,7 @@
 
 <div class="pg-panel">
 <table>
-  <thead><tr><th></th><th>Product</th><th>Merchant</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th>Actions</th></tr></thead>
+  <thead><tr><th></th><th><?= sort_link('Product', 'nom', $sort, $dir) ?></th><th><?= sort_link('Merchant', 'commercant', $sort, $dir) ?></th><th><?= sort_link('Category', 'categorie', $sort, $dir) ?></th><th><?= sort_link('Price', 'prix', $sort, $dir) ?></th><th><?= sort_link('Stock', 'stock', $sort, $dir) ?></th><th>Visible</th><th>Actions</th></tr></thead>
   <tbody>
   <?php if (!$produits): ?><tr><td colspan="8" class="pg-empty">No products found.</td></tr><?php endif; ?>
   <?php foreach ($produits as $p): $img = produit_image($p); ?>
