@@ -10,7 +10,7 @@ class Produit
     public function __construct() { $this->db = Database::get(); }
 
     /** Jointure produit ⟶ commercant (Back Office) */
-    public function all(string $q = '', int $commercantId = 0): array
+    public function all(string $q = '', int $commercantId = 0, string $sort = 'date', string $dir = 'desc'): array
     {
         $sql = "SELECT p.*, cat.nom AS categorie, c.nom_boutique, c.statut AS statut_commercant
                 FROM produit p
@@ -26,7 +26,10 @@ class Produit
             $sql .= " AND p.id_commercant = :c";
             $params['c'] = $commercantId;
         }
-        $sql .= " ORDER BY p.created_at DESC, p.id DESC";
+        $cols = ['nom' => 'p.nom', 'commercant' => 'c.nom_boutique', 'categorie' => 'cat.nom', 'prix' => 'p.prix', 'stock' => 'p.stock', 'date' => 'p.created_at'];
+        $col = $cols[$sort] ?? 'p.created_at';
+        $dir = strtolower($dir) === 'asc' ? 'ASC' : 'DESC';
+        $sql .= " ORDER BY $col $dir, p.id DESC";
         $st = $this->db->prepare($sql);
         $st->execute($params);
         return $st->fetchAll();
@@ -46,7 +49,7 @@ class Produit
     }
 
     /** Catalogue public : produits actifs d'un commerçant VALIDÉ uniquement */
-    public function catalogue(string $q = '', string $categorie = '', int $commercantId = 0): array
+    public function catalogue(string $q = '', string $categorie = '', int $commercantId = 0, string $sort = 'newest'): array
     {
         $sql = "SELECT p.*, cat.nom AS categorie, c.nom_boutique, c.ville
                 FROM produit p
@@ -57,7 +60,12 @@ class Produit
         if ($q !== '')            { $sql .= " AND (p.nom LIKE :q OR p.description LIKE :q)"; $params['q'] = "%$q%"; }
         if ($categorie !== '')    { $sql .= " AND cat.nom = :cat"; $params['cat'] = $categorie; }
         if ($commercantId > 0)    { $sql .= " AND p.id_commercant = :c"; $params['c'] = $commercantId; }
-        $sql .= " ORDER BY p.created_at DESC, p.id DESC";
+        $order = [
+            'price_asc'  => 'COALESCE(p.prix_promo, p.prix) ASC',
+            'price_desc' => 'COALESCE(p.prix_promo, p.prix) DESC',
+            'name'       => 'p.nom ASC',
+        ][$sort] ?? 'p.created_at DESC';
+        $sql .= " ORDER BY $order, p.id DESC";
         $st = $this->db->prepare($sql);
         $st->execute($params);
         return $st->fetchAll();

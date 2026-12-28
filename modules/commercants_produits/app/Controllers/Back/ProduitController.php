@@ -26,8 +26,11 @@ class ProduitController extends Controller
     {
         $q = trim($_GET['q'] ?? '');
         $cid = (int)($_GET['commercant'] ?? 0);
+        $sort = clean_sort((string)($_GET['sort'] ?? ''), ['nom', 'commercant', 'categorie', 'prix', 'stock', 'date'], 'date');
+        $dir = isset($_GET['sort']) ? clean_dir((string)($_GET['dir'] ?? 'asc')) : 'desc';
         $this->render('back/produits/index', [
-            'produits' => $this->model->all($q, $cid),
+            'produits' => $this->model->all($q, $cid, $sort, $dir),
+            'sort' => $sort, 'dir' => $dir,
             'commercants' => $this->commercants->all(),
             'q' => $q, 'cid' => $cid, 'active' => 'produits',
         ], 'back');
