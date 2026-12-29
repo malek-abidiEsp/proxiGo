@@ -1,4 +1,4 @@
-
+﻿
 <?php
 /**
  * views/point_retrait/index.php
@@ -110,6 +110,27 @@ ob_start();
     color: #aaa;
     padding: 35px !important;
 }
+.point-map-section {
+    margin-bottom: 24px;
+}
+.point-map-section h2 {
+    color: #40e0d0;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.point-map-section p {
+    color: #aaa;
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+#pickup-map {
+    width: 100%;
+    height: 360px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.12);
+    z-index: 1;
+}
 </style>
 
 <div class="point-page">
@@ -139,6 +160,11 @@ ob_start();
         </div>
     <?php endif; ?>
 
+    <div class="point-card point-map-section">
+        <h2>Pickup Points Map</h2>
+        <p>All pickup points with saved coordinates in Tunisia are displayed here.</p>
+        <div id="pickup-map" data-points="<?= htmlspecialchars(json_encode(array_map(static function ($point) { return ['nom' => $point['nom'], 'adresse' => $point['adresse'], 'latitude' => $point['latitude'] ?? null, 'longitude' => $point['longitude'] ?? null]; }, $pointsRetrait), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>" aria-label="Map showing pickup point locations in Tunisia"></div>
+    </div>
     <div class="point-card">
         <div class="point-table-wrapper">
             <table class="point-table">
@@ -226,3 +252,4 @@ $title = 'Pickup Points';
 $activePage = 'point_retrait';
 
 require __DIR__ . '/../layout_admin.php';
+

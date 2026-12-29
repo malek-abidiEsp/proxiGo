@@ -1,4 +1,4 @@
-
+﻿
 <?php
 
 require_once __DIR__ . '/../models/PointRetraitModel.php';
@@ -22,14 +22,14 @@ class PointRetraitController
         return $this->model->getById($id);
     }
 
-    public function store($nom, $adresse, $horaires)
+    public function store($nom, $adresse, $horaires, $latitude = null, $longitude = null)
     {
-        return $this->model->add($nom, $adresse, $horaires);
+        return $this->model->add($nom, $adresse, $horaires, $latitude, $longitude);
     }
 
-    public function update($id, $nom, $adresse, $horaires)
+    public function update($id, $nom, $adresse, $horaires, $latitude = null, $longitude = null)
     {
-        return $this->model->update($id, $nom, $adresse, $horaires);
+        return $this->model->update($id, $nom, $adresse, $horaires, $latitude, $longitude);
     }
 
     public function destroy($id)
@@ -37,3 +37,4 @@ class PointRetraitController
         return $this->model->delete($id);
     }
 }
+

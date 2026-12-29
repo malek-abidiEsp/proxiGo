@@ -1,4 +1,4 @@
-
+﻿
 <?php
 
 class PointRetraitModel
@@ -33,7 +33,7 @@ class PointRetraitModel
     }
 
     // Ajouter un point de retrait
-    public function add($nom, $adresse, $horaires)
+    public function add($nom, $adresse, $horaires, $latitude = null, $longitude = null)
     {
         $nom = trim($nom);
         $adresse = trim($adresse);
@@ -44,15 +44,15 @@ class PointRetraitModel
         }
 
         $stmt = $this->db->prepare(
-            "INSERT INTO point_retrait (nom, adresse, horaires)
-             VALUES (?, ?, ?)"
+            "INSERT INTO point_retrait (nom, adresse, horaires, latitude, longitude)
+             VALUES (?, ?, ?, ?, ?)"
         );
 
-        return $stmt->execute([$nom, $adresse, $horaires]);
+        return $stmt->execute([$nom, $adresse, $horaires, $latitude, $longitude]);
     }
 
     // Modifier un point de retrait
-    public function update($id, $nom, $adresse, $horaires)
+    public function update($id, $nom, $adresse, $horaires, $latitude = null, $longitude = null)
     {
         $id = (int)$id;
         $nom = trim($nom);
@@ -65,11 +65,11 @@ class PointRetraitModel
 
         $stmt = $this->db->prepare(
             "UPDATE point_retrait
-             SET nom = ?, adresse = ?, horaires = ?
+             SET nom = ?, adresse = ?, horaires = ?, latitude = ?, longitude = ?
              WHERE id = ?"
         );
 
-        return $stmt->execute([$nom, $adresse, $horaires, $id]);
+        return $stmt->execute([$nom, $adresse, $horaires, $latitude, $longitude, $id]);
     }
 
     // Supprimer un point de retrait
@@ -81,7 +81,7 @@ class PointRetraitModel
             return false;
         }
 
-        // Empêcher la suppression si un retrait utilise ce point
+        // EmpÃªcher la suppression si un retrait utilise ce point
         $check = $this->db->prepare(
             "SELECT COUNT(*) FROM livraison WHERE id_point_retrait = ?"
         );
@@ -99,3 +99,4 @@ class PointRetraitModel
         return $stmt->execute([$id]);
     }
 }
+

@@ -1,4 +1,4 @@
-
+﻿
 <?php
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -54,13 +54,22 @@ $csrfToken = $authController->getCsrfToken();
 
     $nom = trim($_POST['nom'] ?? '');
     $adresse = trim($_POST['adresse'] ?? '');
-    $horaires = trim($_POST['horaires'] ?? '');
+    $allowedDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $submittedDays = $_POST['working_days'] ?? [];
+    $workingDays = is_array($submittedDays) ? implode(', ', array_values(array_intersect($allowedDays, $submittedDays))) : '';
+    $openingHour = $_POST['opening_hour'] ?? ''; $openingMinute = $_POST['opening_minute'] ?? ''; $openingTime = $openingHour . ':' . $openingMinute;
+    $closingHour = $_POST['closing_hour'] ?? ''; $closingMinute = $_POST['closing_minute'] ?? ''; $closingTime = $closingHour . ':' . $closingMinute;
+    $validTime = static function ($time) {
+        return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time) === 1;
+    };
+    $horaires = ($workingDays !== '' && $validTime($openingTime) && $validTime($closingTime) && $openingTime < $closingTime)
+        ? $workingDays . ' ' . str_replace(':', 'h', $openingTime) . ' - ' . str_replace(':', 'h', $closingTime)
+        : '';
+    $latitude = ($_POST['latitude'] ?? '') !== '' ? filter_var($_POST['latitude'], FILTER_VALIDATE_FLOAT) : null;
+    $longitude = ($_POST['longitude'] ?? '') !== '' ? filter_var($_POST['longitude'], FILTER_VALIDATE_FLOAT) : null;
+    if ($latitude === false || $longitude === false || (($latitude === null) !== ($longitude === null)) || ($latitude !== null && ($latitude < 30 || $latitude > 38 || $longitude < 7 || $longitude > 12))) { $latitude = null; $longitude = null; }
 
-    $success = $pointRetraitController->store(
-        $nom,
-        $adresse,
-        $horaires
-    );
+    $success = $pointRetraitController->store($nom, $adresse, $horaires, $latitude, $longitude);
 
     $_SESSION['point_retrait_flash'] = [
         'type' => $success ? 'success' : 'error',
@@ -100,14 +109,22 @@ $csrfToken = $authController->getCsrfToken();
     $id = (int) ($_POST['id'] ?? 0);
     $nom = trim($_POST['nom'] ?? '');
     $adresse = trim($_POST['adresse'] ?? '');
-    $horaires = trim($_POST['horaires'] ?? '');
+    $allowedDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    $submittedDays = $_POST['working_days'] ?? [];
+    $workingDays = is_array($submittedDays) ? implode(', ', array_values(array_intersect($allowedDays, $submittedDays))) : '';
+    $openingHour = $_POST['opening_hour'] ?? ''; $openingMinute = $_POST['opening_minute'] ?? ''; $openingTime = $openingHour . ':' . $openingMinute;
+    $closingHour = $_POST['closing_hour'] ?? ''; $closingMinute = $_POST['closing_minute'] ?? ''; $closingTime = $closingHour . ':' . $closingMinute;
+    $validTime = static function ($time) {
+        return preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time) === 1;
+    };
+    $horaires = ($workingDays !== '' && $validTime($openingTime) && $validTime($closingTime) && $openingTime < $closingTime)
+        ? $workingDays . ' ' . str_replace(':', 'h', $openingTime) . ' - ' . str_replace(':', 'h', $closingTime)
+        : '';
+    $latitude = ($_POST['latitude'] ?? '') !== '' ? filter_var($_POST['latitude'], FILTER_VALIDATE_FLOAT) : null;
+    $longitude = ($_POST['longitude'] ?? '') !== '' ? filter_var($_POST['longitude'], FILTER_VALIDATE_FLOAT) : null;
+    if ($latitude === false || $longitude === false || (($latitude === null) !== ($longitude === null)) || ($latitude !== null && ($latitude < 30 || $latitude > 38 || $longitude < 7 || $longitude > 12))) { $latitude = null; $longitude = null; }
 
-    $success = $pointRetraitController->update(
-        $id,
-        $nom,
-        $adresse,
-        $horaires
-    );
+    $success = $pointRetraitController->update($id, $nom, $adresse, $horaires, $latitude, $longitude);
 
     $_SESSION['point_retrait_flash'] = [
         'type' => $success ? 'success' : 'error',
@@ -148,3 +165,5 @@ $csrfToken = $authController->getCsrfToken();
     http_response_code(404);
     exit('Action introuvable');
 }
+
+

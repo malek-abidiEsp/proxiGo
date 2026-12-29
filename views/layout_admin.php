@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -573,6 +573,9 @@ select option {
     }
 }
 </style>
+<?php if ($activePage === 'point_retrait'): ?>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<?php endif; ?>
 </head>
 
 <body>
@@ -626,6 +629,14 @@ select option {
             <a href="PointRetrait.php" class="<?= $activePage === 'point_retrait' ? 'active' : '' ?>">
                 <span class="icon">&#128205;</span> Pickup Points
             </a>
+
+            <a href="DeliveryHistory.php" class="<?= $activePage === 'delivery_history' ? 'active' : '' ?>">
+                <span class="icon">&#128197;</span> Delivery History
+            </a>
+
+            <a href="Livraison.php" class="<?= $activePage === 'livraisons' ? 'active' : '' ?>">
+                <span class="icon">&#128666;</span> Delivery Tracking
+            </a>
                 <a href="index.php?module=commercants&area=back" class="<?= $activePage === 'merchants' ? 'active' : '' ?>">
                 <span class="icon">&#127978;</span> Merchants &amp; Products
             </a>
@@ -662,6 +673,16 @@ select option {
 </div>
 <script src="assets/global-validation.js" defer></script>
 <script src="assets/confirm.js" defer></script>
+<?php if ($activePage === 'point_retrait'): ?>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="assets/point-retrait-map.js" defer></script>
+<?php endif; ?>
 </body>
 </html>
+
+
+
+
+
+
 

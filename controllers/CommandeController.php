@@ -199,6 +199,8 @@ class CommandeController
                 $telephone,
                 'en_attente'
             );
+            $livraisonStmt = $db->prepare("INSERT INTO livraison (commande_id, statut) VALUES (:commande_id, 'en_attente')");
+            $livraisonStmt->execute([':commande_id' => $commandeId]);
 
             foreach ($cart as $id => $qte) {
                 $id = (int) $id;
