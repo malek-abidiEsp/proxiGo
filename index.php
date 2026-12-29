@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 declare(strict_types=1);
 if (($_GET['module'] ?? '') === 'commercants') {
     define('PG_FROM_ROOT', true);
@@ -62,6 +62,8 @@ require_once __DIR__ . '/controllers/ReclamationController.php';
 require_once __DIR__ . '/controllers/EvenementController.php';
 require_once __DIR__ . '/controllers/ParticipantController.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
+require_once __DIR__ . '/controllers/PartnerController.php';
+require_once __DIR__ . '/controllers/ContractController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
@@ -69,6 +71,8 @@ $reclamationController = new ReclamationController();
 $evenementController = new EvenementController();
 $participantController = new ParticipantController();
 $commandeController = new CommandeController();
+$partnerController = new PartnerController($authController);
+$contractController = new ContractController($authController);
 
 function setFlash(string $type, string $message): void
 {
@@ -1322,11 +1326,12 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $old = ['sujet' => '', 'description' => '', 'type' => ''];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            requirePostWithCsrf($authController);
             $errors = $reclamationController->add((int) $_SESSION['user_id'], $_POST);
             $old = array_merge($old, $_POST);
 
             if (empty($errors)) {
-        setFlash('success', 'Complaint closed successfully.');
+        setFlash('success', 'Complaint submitted successfully.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
@@ -1346,7 +1351,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $rec = $reclamationController->findById($id);
 
         if (!$rec || $rec->getUserId() !== (int) $_SESSION['user_id'] || $rec->getStatut() !== 'en attente') {
-        setFlash('success', 'Complaint closed successfully.');
+        setFlash('error', 'Complaint not found or cannot be edited.');
             header('Location: index.php?action=reclamations');
             exit;
         }
@@ -1359,11 +1364,12 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         ];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            requirePostWithCsrf($authController);
             $errors = $reclamationController->edit($id, (int) $_SESSION['user_id'], $_POST);
             $old = array_merge($old, $_POST);
 
             if (empty($errors)) {
-        setFlash('success', 'Complaint closed successfully.');
+        setFlash('success', 'Complaint updated successfully.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
@@ -1378,15 +1384,12 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'reclamation_delete':
         AuthController::requireAuth();
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
         $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
 
         if (empty($errors)) {
-        setFlash('success', 'Complaint closed successfully.');
+        setFlash('success', 'Complaint deleted successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1416,10 +1419,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'admin_reclamation_answer':
         AuthController::requireRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
         $errors = $reclamationController->answer((int) ($_POST['id'] ?? 0), $_POST['message'] ?? '');
 
@@ -1435,10 +1435,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'admin_reponse_update':
         AuthController::requireRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
         $errors = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
 
@@ -1454,10 +1451,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'admin_reponse_delete':
         AuthController::requireRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
         $errors = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
 
@@ -1473,13 +1467,13 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'admin_reclamation_close':
         AuthController::requireRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
-        $reclamationController->close((int) ($_POST['id'] ?? 0));
-        setFlash('success', 'Complaint closed successfully.');
+        if ($reclamationController->close((int) ($_POST['id'] ?? 0))) {
+            setFlash('success', 'Complaint closed successfully.');
+        } else {
+            setFlash('error', 'Complaint not found.');
+        }
 
         header('Location: index.php?action=admin_reclamations');
         exit;
@@ -1487,15 +1481,12 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     case 'admin_reclamation_delete':
         AuthController::requireRole('admin');
 
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            die('Method not allowed.');
-        }
+        requirePostWithCsrf($authController);
 
         $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0));
 
         if (empty($errors)) {
-        setFlash('success', 'Complaint closed successfully.');
+        setFlash('success', 'Complaint deleted successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1503,41 +1494,6 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         header('Location: index.php?action=admin_reclamations');
         exit;
 
-        case 'admin_reponse_update':
-            AuthController::requireRole('admin');
-    
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                http_response_code(405);
-                die('Method not allowed.');
-            }
-    
-            $res = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
-            if ($res['ok']) {
-            setFlash('success', 'Response updated successfully.');
-            } else {
-                setFlash('error', implode(' ', $res['errors']));
-            }
-    
-            header('Location: index.php?action=admin_reclamations');
-            exit;
-    
-        case 'admin_reponse_delete':
-            AuthController::requireRole('admin');
-    
-            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-                http_response_code(405);
-                die('Method not allowed.');
-            }
-    
-            $res = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
-            if ($res['ok']) {
-            setFlash('success', 'Response deleted successfully.');
-            } else {
-                setFlash('error', implode(' ', $res['errors']));
-            }
-    
-            header('Location: index.php?action=admin_reclamations');
-            exit;
                 case 'catalogue':
             AuthController::requireAuth();
             $user = $authController->findById((int) $_SESSION['user_id']);
@@ -1738,6 +1694,357 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
             setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Status updated successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
             header('Location: index.php?action=admin_orders');
             exit;
+
+    case 'user_partners':
+        AuthController::requireAuth();
+
+        $search = is_string($_GET['search'] ?? null)
+            ? trim($_GET['search']) : '';
+
+        $partners = $partnerController->findActivePartners($search);
+        require __DIR__ . '/views/user_partners.php';
+        break;
+
+    case 'admin_partners':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $allPartners = $partnerController->findAll();
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $flash = popFlash();
+
+        require __DIR__ . '/views/admin_partners.php';
+        break;
+
+
+    // ======================================================
+    // PARTNERS - CREATE
+    // ======================================================
+
+    case 'admin_partner_create':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $errors = $partnerController->create($_POST);
+
+            if (empty($errors)) {
+
+                setFlash(
+                    'success',
+                    'Partner created successfully.'
+                );
+
+                header('Location: index.php?action=admin_partners');
+                exit;
+            }
+        }
+
+        require __DIR__ . '/views/admin_partner_form.php';
+        break;
+
+
+    // ======================================================
+    // PARTNERS - EDIT
+    // ======================================================
+
+    case 'admin_partner_edit':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $id = (int) ($_GET['id'] ?? 0);
+
+        $editPartner = $partnerController->findById($id);
+
+        if (!$editPartner) {
+
+            http_response_code(404);
+            die('Partner not found.');
+        }
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $errors = $partnerController->update($id, $_POST);
+
+            if (empty($errors)) {
+
+                setFlash(
+                    'success',
+                    'Partner updated successfully.'
+                );
+
+                header('Location: index.php?action=admin_partners');
+                exit;
+            }
+        }
+
+        require __DIR__ . '/views/admin_partner_form.php';
+        break;
+
+
+    // ======================================================
+    // PARTNERS - DELETE
+    // ======================================================
+
+    case 'admin_partner_delete':
+
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+            http_response_code(405);
+            die('Method Not Allowed');
+        }
+
+        $id = (int) ($_POST['id'] ?? 0);
+
+        $errors = $partnerController->delete($id, $_POST);
+
+        if (empty($errors)) {
+
+            setFlash(
+                'success',
+                'Partner deleted successfully.'
+            );
+
+        } else {
+
+            setFlash(
+                'error',
+                implode(' ', $errors)
+            );
+        }
+
+        header('Location: index.php?action=admin_partners');
+        exit;
+
+
+    // ======================================================
+    // CONTRACTS - LIST
+    // ======================================================
+
+    case 'admin_contracts':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $allContracts = $contractController->findAll();
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $flash = popFlash();
+
+        require __DIR__ . '/views/admin_contracts.php';
+        break;
+
+
+    // ======================================================
+    // CONTRACTS - CREATE
+    // ======================================================
+
+    case 'admin_contract_create':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $partners = $contractController->getPartners();
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $errors = $contractController->create($_POST);
+
+            if (empty($errors)) {
+
+                setFlash(
+                    'success',
+                    'Contract created successfully.'
+                );
+
+                header('Location: index.php?action=admin_contracts');
+                exit;
+            }
+        }
+
+        require __DIR__ . '/views/admin_contract_form.php';
+        break;
+
+
+    // ======================================================
+    // CONTRACTS - EDIT
+    // ======================================================
+
+    case 'admin_contract_edit':
+
+        AuthController::requireRole('admin');
+
+        $user = $authController->findById(
+            (int) $_SESSION['user_id']
+        );
+
+        $id = (int) ($_GET['id'] ?? 0);
+
+        $editContract = $contractController->findById($id);
+
+        if (!$editContract) {
+
+            http_response_code(404);
+            die('Contract not found.');
+        }
+
+        $partners = $contractController->getPartners();
+
+        $csrfToken = $authController->getCsrfToken();
+
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $errors = $contractController->update($id, $_POST);
+
+            if (empty($errors)) {
+
+                setFlash(
+                    'success',
+                    'Contract updated successfully.'
+                );
+
+                header('Location: index.php?action=admin_contracts');
+                exit;
+            }
+        }
+
+        require __DIR__ . '/views/admin_contract_form.php';
+        break;
+
+
+    // ======================================================
+    // CONTRACTS - RENEW
+    // ======================================================
+
+    case 'admin_contract_renew':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $id = (int) ($_GET['id'] ?? 0);
+        $renewContract = $contractController->findById($id);
+
+        if (!$renewContract) {
+            setFlash('error', 'Contract not found.');
+            header('Location: index.php?action=admin_contracts');
+            exit;
+        }
+
+        $csrfToken = $authController->getCsrfToken();
+        $errors = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $errors = $contractController->renew($id, $_POST);
+            if (empty($errors)) {
+                setFlash('success', 'Contract renewed successfully.');
+                header('Location: index.php?action=admin_contracts');
+                exit;
+            }
+        }
+
+        require __DIR__ . '/views/admin_contract_renew.php';
+        break;
+
+
+    // ======================================================
+    // CONTRACTS - DELETE
+    // ======================================================
+
+    case 'admin_contract_delete':
+
+        AuthController::requireRole('admin');
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+            http_response_code(405);
+            die('Method Not Allowed');
+        }
+
+        $id = (int) ($_POST['id'] ?? 0);
+
+        $errors = $contractController->delete($id, $_POST);
+
+        if (empty($errors)) {
+
+            setFlash(
+                'success',
+                'Contract deleted successfully.'
+            );
+
+        } else {
+
+            setFlash(
+                'error',
+                implode(' ', $errors)
+            );
+        }
+
+        header('Location: index.php?action=admin_contracts');
+        exit;
+
+
+    // ======================================================
+    // PARTNERSHIP TRACKING
+    // ======================================================
+
+    case 'admin_partnership_tracking':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $allPartners = $partnerController->findAll();
+        $allContracts = $contractController->findAll();
+        require __DIR__ . '/views/admin_partnership_tracking.php';
+        break;
+
+    // ======================================================
+    // RENEWALS
+    // ======================================================
+
+    case 'admin_renewals':
+        AuthController::requireRole('admin');
+        $user = $authController->findById((int) $_SESSION['user_id']);
+        $allContracts = $contractController->findAll();
+        require __DIR__ . '/views/admin_renewals.php';
+        break;
+
+
+
+
         default:
     http_response_code(404);
 

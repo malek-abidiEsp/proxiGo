@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -647,7 +647,19 @@ select option {
 
             <a href="index.php?action=admin_orders" class="<?= $activePage === 'orders' ? 'active' : '' ?>">
     <span class="icon">&#128203;</span> Orders
-</a><a href="index.php?action=dashboard">
+</a><a href="index.php?action=admin_partners" class="<?= $activePage === 'partners' ? 'active' : '' ?>">
+    <span class="icon">&#129309;</span> Partners
+</a>
+<a href="index.php?action=admin_contracts" class="<?= $activePage === 'contracts' ? 'active' : '' ?>">
+    <span class="icon">&#128196;</span> Contracts
+</a>
+<a href="index.php?action=admin_partnership_tracking" class="<?= $activePage === 'partnership_tracking' ? 'active' : '' ?>">
+    <span class="icon">&#128202;</span> Partnership Tracking
+</a>
+<a href="index.php?action=admin_renewals" class="<?= $activePage === 'renewals' ? 'active' : '' ?>">
+    <span class="icon">&#128260;</span> Renewals
+</a>
+<a href="index.php?action=dashboard">
                 <span class="icon">&#8617;</span> Back to frontoffice
             </a>
         </nav>

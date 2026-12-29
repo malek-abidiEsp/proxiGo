@@ -266,8 +266,15 @@ class ReclamationController
         return [];
     }
 
-    public function close(int $id): void
+    public function close(int $id): bool
     {
+        $rec = $this->findById($id);
+
+        if (!$rec) {
+            return false;
+        }
+
         $this->updateStatut($id, 'traitee');
+        return true;
     }
 }

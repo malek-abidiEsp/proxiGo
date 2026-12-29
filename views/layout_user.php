@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -654,6 +654,10 @@ select option {
 
     <a href="index.php?action=catalogue">
         <span class="icon">&#128722;</span> Catalogue
+    </a>
+
+    <a href="index.php?action=user_partners" class="<?= $activePage === 'partners' ? 'active' : '' ?>">
+        <span class="icon">&#129309;</span> Partners
     </a>
 
     <a href="index.php?action=cart">
