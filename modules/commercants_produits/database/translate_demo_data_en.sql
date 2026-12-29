@@ -1,3 +1,4 @@
+
 -- ProxiGo : traduit en anglais les données de démonstration déjà présentes dans une base existante.
 -- À exécuter une seule fois (phpMyAdmin > base proxigo > onglet SQL). Sans effet sur les lignes déjà traduites.
 

@@ -1,13 +1,10 @@
+
 <?php
-/**
- * config/database.php
- * Secure PDO database connection (Singleton)
- */
 class Database
 {
     private static $pdo = null;
 
-    public static function getConnexion()
+    public static function getConnexion(): PDO
     {
         if (!isset(self::$pdo)) {
             try {
@@ -25,6 +22,12 @@ class Database
                 die('Erreur: ' . $e->getMessage());
             }
         }
+
         return self::$pdo;
+    }
+
+    public static function getConnection(): PDO
+    {
+        return self::getConnexion();
     }
 }

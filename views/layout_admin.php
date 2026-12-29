@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 $activePage = $activePage ?? 'dashboard';
 ?>
@@ -630,7 +630,13 @@ select option {
                 <span class="icon">&#127978;</span> Merchants &amp; Products
             </a>
 
-            <a href="index.php?action=dashboard">
+            <a href="index.php?action=catalogue" class="<?= $activePage === 'catalogue' ? 'active' : '' ?>">
+                <span class="icon">&#128722;</span> Catalogue
+            </a>
+
+            <a href="index.php?action=admin_orders" class="<?= $activePage === 'orders' ? 'active' : '' ?>">
+    <span class="icon">&#128203;</span> Orders
+</a><a href="index.php?action=dashboard">
                 <span class="icon">&#8617;</span> Back to frontoffice
             </a>
         </nav>
@@ -655,6 +661,7 @@ select option {
 
 </div>
 <script src="assets/global-validation.js" defer></script>
+<script src="assets/confirm.js" defer></script>
 </body>
 </html>
 

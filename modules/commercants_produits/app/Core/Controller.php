@@ -17,13 +17,37 @@ abstract class Controller
         ob_start();
         require __DIR__ . "/../Views/$view.php";
         $content = ob_get_clean();
+
         if ($layout === 'back' && PG_INTEGRATED && is_file(PG_ROOT . '/views/layout_admin.php')) {
             $this->renderInGroupLayout($content, $flash, $data);
             return;
         }
+
+        if ($layout === 'front' && PG_INTEGRATED && ($_SESSION['role'] ?? '') === 'user' && !empty($_SESSION['user_id']) && is_file(PG_ROOT . '/views/layout_user.php')) {
+            require_once PG_ROOT . '/controllers/AuthController.php';
+            $authController = new \AuthController();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+
+            if (!$user || $user->isBanned()) {
+                header('Location: index.php?action=login');
+                exit;
+            }
+
+            $isMyShop = strpos($view, 'front/maboutique/') === 0;
+            $title = $data['title'] ?? ($isMyShop ? 'My shop' : 'Shop');
+            $activePage = $isMyShop ? 'my_shop' : 'shop';
+            $flashHtml = $flash ? '<div class="pg-alert ' . e($flash['type']) . '">' . e($flash['msg']) . '</div>' : '';
+
+            $content = '<link rel="stylesheet" href="' . e(asset('CSS/commerce.css')) . '">'
+                . '<div class="pg">' . $flashHtml . $content . '</div>'
+                . '<script src="' . e(asset('js/validation.js')) . '"></script>';
+
+            require PG_ROOT . '/views/layout_user.php';
+            return;
+        }
+
         require __DIR__ . "/../Views/layouts/$layout.php";
     }
-
     /**
      * Back Office intégré : la page est affichée dans views/layout_admin.php du projet commun,
      * donc la sidebar du groupe (Dashboard, Users, Events...) reste visible.
@@ -32,7 +56,7 @@ abstract class Controller
     {
         $active = $data['active'] ?? '';
         $tabs = '';
-        foreach ([['commercants', 'commercant', 'Merchants'], ['produits', 'produit', 'Products'], ['categories', 'categorie', 'Categories']] as [$k, $c, $label]) {
+        foreach ([['shop', 'shop', 'Shop'], ['commercants', 'commercant', 'My Shop'], ['produits', 'produit', 'Products'], ['categories', 'categorie', 'Categories']] as [$k, $c, $label]) {
             $tabs .= '<a class="pg-btn sm' . ($active === $k ? '' : ' outline') . '" href="' . e(self::url('back', $c)) . '">' . $label . '</a> ';
         }
         $tabs .= '<a class="pg-btn sm outline" style="margin-left:14px" href="' . e(self::url('front', 'boutique')) . '">🌐 View Front Office</a>';
