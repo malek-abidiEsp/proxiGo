@@ -56,7 +56,13 @@ abstract class Controller
     {
         $active = $data['active'] ?? '';
         $tabs = '';
-        foreach ([['shop', 'shop', 'Shop'], ['commercants', 'commercant', 'My Shop'], ['produits', 'produit', 'Products'], ['categories', 'categorie', 'Categories']] as [$k, $c, $label]) {
+foreach ([
+    ['dashboard', 'dashboard', 'Dashboard'],
+    ['shop', 'shop', 'Shop'],
+    ['commercants', 'commercant', 'My Shop'],
+    ['produits', 'produit', 'Products'],
+    ['categories', 'categorie', 'Categories']
+] as [$k, $c, $label]) {
             $tabs .= '<a class="pg-btn sm' . ($active === $k ? '' : ' outline') . '" href="' . e(self::url('back', $c)) . '">' . $label . '</a> ';
         }
         $tabs .= '<a class="pg-btn sm outline" style="margin-left:14px" href="' . e(self::url('front', 'boutique')) . '">🌐 View Front Office</a>';
