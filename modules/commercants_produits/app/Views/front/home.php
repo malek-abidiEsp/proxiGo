@@ -5,10 +5,17 @@
 </section>
 
 <form method="get" class="pg-searchbar">
+  <?= route_fields('front', 'boutique') ?>
   <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search for a product…">
   <select name="categorie">
     <option value="">All categories</option>
     <?php foreach ($categories as $c): ?><option value="<?= e($c) ?>" <?= $cat === $c ? 'selected' : '' ?>><?= e($c) ?></option><?php endforeach; ?>
+  </select>
+  <select name="sort">
+    <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Newest first</option>
+    <option value="price_asc" <?= $sort === 'price_asc' ? 'selected' : '' ?>>Price: low to high</option>
+    <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Price: high to low</option>
+    <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Name A–Z</option>
   </select>
   <button class="pg-btn" type="submit">Search</button>
 </form>

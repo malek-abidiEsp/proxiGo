@@ -12,7 +12,7 @@ class Commercant
     public function __construct() { $this->db = Database::get(); }
 
     /** Liste + nombre de produits (jointure/agrégat), avec recherche et filtre */
-    public function all(string $q = '', string $statut = ''): array
+    public function all(string $q = '', string $statut = '', string $sort = 'date', string $dir = 'desc'): array
     {
         $sql = "SELECT c.*, COUNT(p.id) AS nb_produits
                 FROM commercant c
@@ -27,7 +27,10 @@ class Commercant
             $sql .= " AND c.statut = :s";
             $params['s'] = $statut;
         }
-        $sql .= " GROUP BY c.id ORDER BY c.created_at DESC, c.id DESC";
+        $cols = ['nom' => 'c.nom_boutique', 'ville' => 'c.ville', 'statut' => 'c.statut', 'produits' => 'nb_produits', 'date' => 'c.created_at'];
+        $col = $cols[$sort] ?? 'c.created_at';
+        $dir = strtolower($dir) === 'asc' ? 'ASC' : 'DESC';
+        $sql .= " GROUP BY c.id ORDER BY $col $dir, c.id DESC";
         $st = $this->db->prepare($sql);
         $st->execute($params);
         return $st->fetchAll();

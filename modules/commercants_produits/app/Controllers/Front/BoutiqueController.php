@@ -12,9 +12,11 @@ class BoutiqueController extends Controller
     {
         $q = trim($_GET['q'] ?? '');
         $cat = trim($_GET['categorie'] ?? '');
+        $sort = clean_sort((string)($_GET['sort'] ?? ''), ['newest', 'price_asc', 'price_desc', 'name'], 'newest');
         $p = new Produit();
         $this->render('front/home', [
-            'produits' => $p->catalogue($q, $cat),
+            'sort' => $sort,
+            'produits' => $p->catalogue($q, $cat, 0, $sort),
             'categories' => $p->categories(),
             'commercants' => (new Commercant())->valides(),
             'q' => $q, 'cat' => $cat,
