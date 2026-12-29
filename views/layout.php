@@ -195,6 +195,9 @@ th {
             <a href="index.php?action=dashboard">My space</a>
             <a href="index.php?action=profile">Mon Profil</a>
             <a href="index.php?action=reclamations">My complaints</a>
+            <a href="index.php?action=catalogue">Catalogue</a>
+            <a href="index.php?action=cart">Panier</a>
+            <a href="index.php?action=orders">Mes commandes</a>
             <a href="modules/commercants_produits/index.php">Shop</a>
             <a href="modules/commercants_produits/index.php?c=maboutique">My shop</a>
         <?php endif; ?>
