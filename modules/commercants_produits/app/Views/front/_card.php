@@ -6,6 +6,7 @@
     <b style="color:#fff"><?= e($p['nom']) ?></b>
     <span class="pg-price">
       <?php if ($p['prix_promo'] !== null): ?><span class="promo"><?= e(dt($p['prix_promo'])) ?></span><s><?= e(dt($p['prix'])) ?></s>
+        <?php if (!empty($p['promo_fin'])): ?><span class="pg-badge warn">Until <?= e(date('d M', strtotime($p['promo_fin']))) ?></span><?php endif; ?>
       <?php else: ?><?= e(dt($p['prix'])) ?><?php endif; ?>
     </span>
     <span><span class="pg-chip"><?= e($p['categorie']) ?></span>

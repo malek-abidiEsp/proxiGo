@@ -98,3 +98,6 @@ body.pg{background:var(--pg-bg);color:var(--pg-text);font-family:"Inter Tight",s
 .pg-bars .row{display:grid;grid-template-columns:130px 1fr 36px;gap:10px;align-items:center;margin-bottom:12px;font-size:.9rem}
 .pg-bars .track{display:block;background:#141526;border-radius:999px;height:12px;overflow:hidden}
 .pg-bars .fill{display:block;height:100%;background:var(--pg-primary);border-radius:999px}
+
+.pg input[type=date]{width:100%;background:var(--pg-bg);border:1px solid var(--pg-border);color:var(--pg-text);padding:.6rem .8rem;border-radius:10px;font:inherit;box-sizing:border-box;color-scheme:dark}
+.pg input[type=date]:focus{outline:none;border-color:var(--pg-primary)}

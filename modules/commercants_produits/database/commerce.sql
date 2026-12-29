@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS `produit` (
   `description` text DEFAULT NULL,
   `prix` decimal(10,3) NOT NULL,
   `prix_promo` decimal(10,3) DEFAULT NULL,
+  `promo_debut` date DEFAULT NULL,
+  `promo_fin` date DEFAULT NULL,
   `stock` int(11) NOT NULL DEFAULT 0,
   `image` varchar(255) DEFAULT NULL,
   `actif` tinyint(1) NOT NULL DEFAULT 1,

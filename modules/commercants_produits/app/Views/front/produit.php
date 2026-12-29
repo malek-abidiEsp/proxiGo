@@ -9,6 +9,7 @@
       <?php if ($p['prix_promo'] !== null): ?>
         <span class="promo"><?= e(dt($p['prix_promo'])) ?></span><s><?= e(dt($p['prix'])) ?></s>
         <span class="pg-badge ok">-<?= (int)round((1 - $p['prix_promo'] / $p['prix']) * 100) ?>%</span>
+        <?php if (!empty($p['promo_fin'])): ?><span class="pg-badge warn">Promo until <?= e(date('d M Y', strtotime($p['promo_fin']))) ?></span><?php endif; ?>
       <?php else: ?><?= e(dt($p['prix'])) ?><?php endif; ?>
     </p>
     <?php if ($p['description']): ?><p><?= nl2br(e($p['description'])) ?></p><?php endif; ?>
