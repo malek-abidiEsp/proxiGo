@@ -91,3 +91,10 @@ body.pg{background:var(--pg-bg);color:var(--pg-text);font-family:"Inter Tight",s
 .pg-badge.en_attente,.pg-badge.warn{color:var(--pg-warn);border-color:var(--pg-warn)}
 .pg-badge.suspendu,.pg-badge.ko{color:var(--pg-danger);border-color:var(--pg-danger)}
 .pg-empty{text-align:center;color:var(--pg-muted);padding:30px}
+
+/* Dashboard */
+.pg-grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+@media(max-width:860px){.pg-grid2{grid-template-columns:1fr}}
+.pg-bars .row{display:grid;grid-template-columns:130px 1fr 36px;gap:10px;align-items:center;margin-bottom:12px;font-size:.9rem}
+.pg-bars .track{display:block;background:#141526;border-radius:999px;height:12px;overflow:hidden}
+.pg-bars .fill{display:block;height:100%;background:var(--pg-primary);border-radius:999px}

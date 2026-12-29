@@ -16,6 +16,7 @@
     <aside class="pg-sidebar">
       <img src="<?= e(asset('images/ProxiGo.png')) ?>" alt="ProxiGo">
       <nav>
+        <a class="<?= ($active ?? '') === 'dashboard' ? 'active' : '' ?>" href="<?= e(url('back', 'dashboard')) ?>">📊 Dashboard</a>
         <a class="<?= ($active ?? '') === 'commercants' ? 'active' : '' ?>" href="<?= e(url('back', 'commercant')) ?>">🏪 Merchants</a>
         <a class="<?= ($active ?? '') === 'produits' ? 'active' : '' ?>" href="<?= e(url('back', 'produit')) ?>">📦 Products</a>
         <a class="<?= ($active ?? '') === 'categories' ? 'active' : '' ?>" href="<?= e(url('back', 'categorie')) ?>">🏷️ Categories</a>
