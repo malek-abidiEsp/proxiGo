@@ -27,7 +27,9 @@
       <td><a href="<?= e(url('back', 'commercant', 'show', ['id' => $p['id_commercant']])) ?>"><?= e($p['nom_boutique']) ?></a>
         <?php if ($p['statut_commercant'] !== 'valide'): ?><br><span class="pg-badge <?= e($p['statut_commercant']) ?>"><?= e(statut_label($p['statut_commercant'])) ?></span><?php endif; ?></td>
       <td><?= e($p['categorie']) ?></td>
-      <td><?= $p['prix_promo'] !== null ? '<b>' . e(dt($p['prix_promo'])) . '</b><br><s class="hint">' . e(dt($p['prix'])) . '</s>' : e(dt($p['prix'])) ?></td>
+      <td><?= $p['prix_promo'] !== null ? '<b>' . e(dt($p['prix_promo'])) . '</b><br><s class="hint">' . e(dt($p['prix'])) . '</s>' : e(dt($p['prix'])) ?>
+        <?php if (($p['promo_state'] ?? null) === 'scheduled'): ?><br><span class="pg-badge warn">Promo scheduled</span>
+        <?php elseif (($p['promo_state'] ?? null) === 'expired'): ?><br><span class="pg-badge ko">Promo expired</span><?php endif; ?></td>
       <td><?= (int)$p['stock'] === 0 ? '<span class="pg-badge ko">Out of stock</span>' : (int)$p['stock'] ?></td>
       <td><span class="pg-badge <?= $p['actif'] ? 'ok' : 'ko' ?>"><?= $p['actif'] ? 'Yes' : 'No' ?></span></td>
       <td class="actions">

@@ -23,10 +23,10 @@ class Stats
                (SELECT COUNT(*) FROM produit) AS products,
                (SELECT COUNT(*) FROM produit WHERE actif = 1) AS active,
                (SELECT COUNT(*) FROM produit WHERE stock = 0) AS out_of_stock,
-               (SELECT COUNT(*) FROM produit WHERE prix_promo IS NOT NULL) AS promos,
+               (SELECT COUNT(*) FROM produit p WHERE " . Produit::PROMO_ACTIVE . ") AS promos,
                (SELECT COUNT(*) FROM categorie) AS categories,
                (SELECT COALESCE(AVG(prix), 0) FROM produit) AS avg_price,
-               (SELECT COALESCE(SUM(stock * COALESCE(prix_promo, prix)), 0) FROM produit WHERE actif = 1) AS stock_value"
+               (SELECT COALESCE(SUM(p.stock * " . Produit::PRICE_SQL . "), 0) FROM produit p WHERE p.actif = 1) AS stock_value"
         )->fetch();
     }
 
@@ -49,7 +49,7 @@ class Stats
             "SELECT c.id, c.nom_boutique, c.statut,
                     COUNT(p.id) AS nb_produits,
                     COALESCE(SUM(p.stock), 0) AS stock_total,
-                    COALESCE(SUM(p.stock * COALESCE(p.prix_promo, p.prix)), 0) AS valeur
+                    COALESCE(SUM(p.stock * " . Produit::PRICE_SQL . "), 0) AS valeur
              FROM commercant c
              LEFT JOIN produit p ON p.id_commercant = c.id AND p.actif = 1
              GROUP BY c.id, c.nom_boutique, c.statut

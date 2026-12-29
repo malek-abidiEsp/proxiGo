@@ -28,6 +28,14 @@
       <input type="text" id="prix_promo" name="prix_promo" inputmode="decimal" value="<?= e(old($data, 'prix_promo')) ?>">
       <div class="hint">Optional — must be lower than the regular price</div><?= err($errors, 'prix_promo') ?></div>
   </div>
+  <div class="row">
+    <div class="<?= fcls($errors, 'promo_debut') ?>"><label for="promo_debut">Promo starts</label>
+      <input type="date" id="promo_debut" name="promo_debut" value="<?= e(old($data, 'promo_debut')) ?>">
+      <div class="hint">Optional — the promo applies from this date</div><?= err($errors, 'promo_debut') ?></div>
+    <div class="<?= fcls($errors, 'promo_fin') ?>"><label for="promo_fin">Promo ends</label>
+      <input type="date" id="promo_fin" name="promo_fin" value="<?= e(old($data, 'promo_fin')) ?>">
+      <div class="hint">Optional — after this date the regular price applies again</div><?= err($errors, 'promo_fin') ?></div>
+  </div>
   <div class="<?= fcls($errors, 'stock') ?>"><label for="stock">Stock *</label>
     <input type="number" id="stock" name="stock" min="0" step="1" value="<?= e(old($data, 'stock', 0)) ?>"><?= err($errors, 'stock') ?></div>
   <div class="<?= fcls($errors, 'description') ?>"><label for="description">Description</label>

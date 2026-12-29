@@ -13,7 +13,7 @@ use Throwable;
  */
 class Installer
 {
-    private const FLAG = 'pg_schema_v2';
+    private const FLAG = 'pg_schema_v3';
 
     public static function ensure(PDO $db): void
     {
@@ -61,6 +61,8 @@ class Installer
             `description` text DEFAULT NULL,
             `prix` decimal(10,3) NOT NULL,
             `prix_promo` decimal(10,3) DEFAULT NULL,
+            `promo_debut` date DEFAULT NULL,
+            `promo_fin` date DEFAULT NULL,
             `stock` int(11) NOT NULL DEFAULT 0,
             `image` varchar(255) DEFAULT NULL,
             `actif` tinyint(1) NOT NULL DEFAULT 1,
@@ -72,6 +74,14 @@ class Installer
             CONSTRAINT `produit_ibfk_1` FOREIGN KEY (`id_commercant`) REFERENCES `commercant` (`id`),
             CONSTRAINT `produit_ibfk_2` FOREIGN KEY (`id_categorie`) REFERENCES `categorie` (`id`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+
+        // Dates de promotion (bases créées avec une version précédente du module)
+        if (!self::columnExists($db, 'produit', 'promo_debut')) {
+            $db->exec("ALTER TABLE `produit` ADD COLUMN `promo_debut` date DEFAULT NULL AFTER `prix_promo`");
+        }
+        if (!self::columnExists($db, 'produit', 'promo_fin')) {
+            $db->exec("ALTER TABLE `produit` ADD COLUMN `promo_fin` date DEFAULT NULL AFTER `promo_debut`");
+        }
 
         // 4) Données de démonstration, seulement quand les tables viennent d'être créées
         if ($newCategorie || $newCommercant) self::seedCategories($db);

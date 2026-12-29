@@ -16,10 +16,16 @@
       id_categorie: v => !v ? 'Please choose a category.' : '',
       prix: v => !(parseFloat(v.replace(',', '.')) >= 0.001) ? 'Price must be a positive number.' : '',
       prix_promo: (v, f) => {
-        if (v === '') return '';
+        if (v === '') return (f.promo_debut && f.promo_debut.value) || (f.promo_fin && f.promo_fin.value) ? 'Enter a promo price to use promo dates.' : '';
         const p = parseFloat(v.replace(',', '.')), n = parseFloat((f.prix.value || '').replace(',', '.'));
         if (!(p >= 0.001)) return 'Promo price must be a positive number.';
         return n && p >= n ? 'Promo price must be lower than the regular price.' : '';
+      },
+      promo_debut: v => v && !/^\d{4}-\d{2}-\d{2}$/.test(v) ? 'Invalid date.' : '',
+      promo_fin: (v, f) => {
+        if (!v) return '';
+        const d = f.promo_debut && f.promo_debut.value;
+        return d && v < d ? 'The end date must be on or after the start date.' : '';
       },
       stock: v => !/^\d+$/.test(v) ? 'Stock must be an integer greater than or equal to 0.' : '',
       description: v => v.length > 1000 ? 'Description must not exceed 1000 characters.' : '',
