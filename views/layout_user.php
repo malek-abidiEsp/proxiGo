@@ -140,6 +140,41 @@ body {
     box-shadow: inset 3px 0 0 var(--admin-cyan);
 }
 
+.sidebar nav .admin-only {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 45px;
+    padding: 11px 14px;
+    position: relative;
+    cursor: not-allowed;
+    opacity: .72;
+    pointer-events: none;
+    border-radius: 11px;
+    background: rgba(148, 163, 184, .045);
+    border: 1px solid rgba(148, 163, 184, .09);
+}
+
+.sidebar nav .admin-only .restricted-content,
+.sidebar nav .admin-only .icon {
+    filter: blur(1px);
+}
+
+.sidebar nav .admin-only:hover {
+    transform: none;
+    color: var(--admin-muted);
+}
+
+.sidebar nav .admin-only small {
+    margin-left: auto;
+    font-size: 8px;
+    line-height: 1.3;
+    text-align: right;
+    color: var(--admin-purple);
+    font-weight: 800;
+    letter-spacing: .3px;
+}
+
 .sidebar-footer {
     margin-top: auto;
     padding: 20px 12px 0;
@@ -545,7 +580,8 @@ select option {
         font-size: 11px;
     }
 
-    .sidebar-footer {
+
+.sidebar-footer {
         margin-top: 12px;
     }
 
@@ -608,14 +644,36 @@ select option {
         <span class="icon">&#128276;</span> Notifications
     </a>
     
-    <a href="modules/commercants_produits/index.php">
+    <a href="index.php?module=commercants&area=front&c=boutique">
         <span class="icon">&#128722;</span> Shop
     </a>
 
-    <a href="modules/commercants_produits/index.php?c=maboutique">
+    <a href="index.php?module=commercants&area=front&c=maboutique">
         <span class="icon">&#127978;</span> My shop
     </a>
 
+    <a href="index.php?action=catalogue">
+        <span class="icon">&#128722;</span> Catalogue
+    </a>
+
+    <a href="index.php?action=cart">
+        <span class="icon">&#128717;</span> My Cart
+    </a>
+
+    <a href="index.php?action=orders">
+        <span class="icon">&#128203;</span> My Orders
+    </a>
+    <div class="admin-only" aria-disabled="true">
+        <span class="icon">&#128666;</span>
+        <span class="restricted-content">Delivery Persons</span>
+        <small>Access for admin only</small>
+    </div>
+
+    <div class="admin-only" aria-disabled="true">
+        <span class="icon">&#128205;</span>
+        <span class="restricted-content">Pickup Points</span>
+        <small>Access for admin only</small>
+    </div>
     <a href="index.php?action=reclamations">
         <span class="icon">&#9993;</span> My Complaints
     </a>
@@ -644,4 +702,7 @@ select option {
 <script src="assets/global-validation.js" defer></script>
 </body>
 </html>
+
+
+
 

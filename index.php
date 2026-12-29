@@ -61,16 +61,29 @@ require_once __DIR__ . '/controllers/UserController.php';
 require_once __DIR__ . '/controllers/ReclamationController.php';
 require_once __DIR__ . '/controllers/EvenementController.php';
 require_once __DIR__ . '/controllers/ParticipantController.php';
+require_once __DIR__ . '/controllers/CommandeController.php';
 
 $authController = new AuthController();
 $userController = new UserController($authController);
 $reclamationController = new ReclamationController();
 $evenementController = new EvenementController();
 $participantController = new ParticipantController();
+$commandeController = new CommandeController();
 
 function setFlash(string $type, string $message): void
 {
     $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+}
+
+function requirePostWithCsrf(AuthController $auth): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Method not allowed.');
+    }
+    if (!$auth->verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        http_response_code(419);
+        exit('Invalid CSRF token.');
+    }
 }
 
 function popFlash(): ?array
@@ -1289,7 +1302,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
 
         header('Location: index.php?action=admin_users');
         exit;
-            // ================= RÉCLAMATIONS : FRONT =================
+    // ================= COMPLAINTS: FRONT =================
     case 'reclamations':
         AuthController::requireAuth();
 
@@ -1313,7 +1326,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
             $old = array_merge($old, $_POST);
 
             if (empty($errors)) {
-                setFlash('success', 'Réclamation envoyée.');
+        setFlash('success', 'Complaint closed successfully.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
@@ -1333,7 +1346,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $rec = $reclamationController->findById($id);
 
         if (!$rec || $rec->getUserId() !== (int) $_SESSION['user_id'] || $rec->getStatut() !== 'en attente') {
-            setFlash('error', 'Réclamation introuvable ou non modifiable.');
+        setFlash('success', 'Complaint closed successfully.');
             header('Location: index.php?action=reclamations');
             exit;
         }
@@ -1350,7 +1363,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
             $old = array_merge($old, $_POST);
 
             if (empty($errors)) {
-                setFlash('success', 'Réclamation modifiée.');
+        setFlash('success', 'Complaint closed successfully.');
                 header('Location: index.php?action=reclamations');
                 exit;
             }
@@ -1373,7 +1386,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id']);
 
         if (empty($errors)) {
-            setFlash('success', 'Réclamation supprimée.');
+        setFlash('success', 'Complaint closed successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1381,7 +1394,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         header('Location: index.php?action=reclamations');
         exit;
 
-    // ================= RÉCLAMATIONS : BACK (admin) =================
+    // ================= COMPLAINTS: FRONT =================
     case 'admin_reclamations':
         AuthController::requireRole('admin');
 
@@ -1411,7 +1424,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $errors = $reclamationController->answer((int) ($_POST['id'] ?? 0), $_POST['message'] ?? '');
 
         if (empty($errors)) {
-            setFlash('success', 'Réponse envoyée.');
+            setFlash('success', 'Response sent successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1430,7 +1443,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $errors = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
 
         if (empty($errors)) {
-            setFlash('success', 'Réponse modifiée.');
+            setFlash('success', 'Response updated successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1449,7 +1462,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $errors = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
 
         if (empty($errors)) {
-            setFlash('success', 'Réponse supprimée.');
+            setFlash('success', 'Response deleted successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1466,7 +1479,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         }
 
         $reclamationController->close((int) ($_POST['id'] ?? 0));
-        setFlash('success', 'Réclamation clôturée.');
+        setFlash('success', 'Complaint closed successfully.');
 
         header('Location: index.php?action=admin_reclamations');
         exit;
@@ -1482,7 +1495,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
         $errors = $reclamationController->remove((int) ($_POST['id'] ?? 0));
 
         if (empty($errors)) {
-            setFlash('success', 'Réclamation supprimée.');
+        setFlash('success', 'Complaint closed successfully.');
         } else {
             setFlash('error', implode(' ', $errors));
         }
@@ -1500,7 +1513,7 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     
             $res = $reclamationController->editReponse((int) ($_POST['id_reponse'] ?? 0), $_POST['message'] ?? '');
             if ($res['ok']) {
-                setFlash('success', 'Réponse modifiée.');
+            setFlash('success', 'Response updated successfully.');
             } else {
                 setFlash('error', implode(' ', $res['errors']));
             }
@@ -1518,12 +1531,212 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     
             $res = $reclamationController->removeReponse((int) ($_POST['id_reponse'] ?? 0));
             if ($res['ok']) {
-                setFlash('success', 'Réponse supprimée.');
+            setFlash('success', 'Response deleted successfully.');
             } else {
                 setFlash('error', implode(' ', $res['errors']));
             }
     
             header('Location: index.php?action=admin_reclamations');
+            exit;
+                case 'catalogue':
+            AuthController::requireAuth();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            $produits = $commandeController->catalogue();
+            $csrfToken = $authController->getCsrfToken();
+            $flash = popFlash();
+            require __DIR__ . '/views/front/catalogue.php';
+
+            if (($_SESSION['role'] ?? '') === 'admin') {
+                $activePage = 'catalogue';
+                require __DIR__ . '/views/layout_admin.php';
+            } else {
+                $activePage = 'catalogue';
+                require __DIR__ . '/views/layout_user.php';
+            }
+            break;
+
+        case 'cart':
+            AuthController::requireAuth();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            $cart = $commandeController->cartDetails();
+            $csrfToken = $authController->getCsrfToken();
+            $flash = popFlash();
+            require __DIR__ . '/views/front/panier.php';
+            if (($_SESSION['role'] ?? '') === 'admin') {
+                $activePage = 'cart';
+                require __DIR__ . '/views/layout_admin.php';
+            } else {
+                $activePage = 'cart';
+                require __DIR__ . '/views/layout_user.php';
+            }
+            break;
+
+        case 'cart_add':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $res = $commandeController->addToCart((int) ($_POST['produit_id'] ?? 0), (int) ($_POST['qte'] ?? 1));
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Product added to cart successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=' . ($res['ok'] ? 'cart' : 'catalogue'));
+            exit;
+
+        case 'cart_update':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $res = $commandeController->updateCart((int) ($_POST['produit_id'] ?? 0), (int) ($_POST['qte'] ?? 0));
+            if (!$res['ok']) {
+                setFlash('error', $res['errors'][0] ?? 'An error occurred.');
+            }
+            header('Location: index.php?action=cart');
+            exit;
+
+        case 'cart_remove':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $commandeController->removeFromCart((int) ($_POST['produit_id'] ?? 0));
+            setFlash('success', 'Product removed from cart.');
+            header('Location: index.php?action=cart');
+            exit;
+
+        case 'checkout':
+            AuthController::requireAuth();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            $cart = $commandeController->cartDetails();
+            if (!$cart['lignes']) {
+                setFlash('error', 'Your cart is empty.');
+                header('Location: index.php?action=cart');
+                exit;
+            }
+            $errors = [];
+            $old = [];
+            if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+                requirePostWithCsrf($authController);
+                $res = $commandeController->checkout((int) $_SESSION['user_id'], $_POST);
+                if ($res['ok']) {
+                    setFlash('success', 'Order #' . $res['id'] . ' placed successfully.');
+                    header('Location: index.php?action=order_view&id=' . $res['id']);
+                    exit;
+                }
+                $errors = ['serveur' => implode(' ', $res['errors'] ?? ['Error while placing the order.'])];
+                $old = array_intersect_key($_POST, array_flip(['adresse', 'telephone', 'methode']));
+                $cart = $commandeController->cartDetails();
+            }
+            $csrfToken = $authController->getCsrfToken();
+            require __DIR__ . '/views/front/checkout.php';
+            if (($_SESSION['role'] ?? '') === 'admin') {
+                $activePage = 'checkout';
+                require __DIR__ . '/views/layout_admin.php';
+            } else {
+                $activePage = 'checkout';
+                require __DIR__ . '/views/layout_user.php';
+            }
+            break;
+
+        case 'orders':
+            AuthController::requireAuth();
+            $orders = $commandeController->myOrders((int) $_SESSION['user_id']);
+            $flash = popFlash();
+            require __DIR__ . '/views/front/mes_commandes.php';
+            break;
+
+        case 'order_view':
+            AuthController::requireAuth();
+            $order = $commandeController->getOrderFor((int) ($_GET['id'] ?? 0), (int) $_SESSION['user_id'], AuthController::hasRole('admin'));
+            if (!$order) {
+                http_response_code(404);
+                echo '404 - Commande introuvable';
+                break;
+            }
+            $csrfToken = $authController->getCsrfToken();
+            $flash = popFlash();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            require __DIR__ . '/views/front/commande_detail.php';
+            $activePage = 'orders';
+            if (($_SESSION['role'] ?? '') === 'admin') {
+                require __DIR__ . '/views/layout_admin.php';
+            } else {
+                require __DIR__ . '/views/layout_user.php';
+            }
+            break;
+
+        case 'order_cancel':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $isAdmin = AuthController::hasRole('admin');
+            $oid = (int) ($_POST['id'] ?? 0);
+            $res = $commandeController->cancel($oid, (int) $_SESSION['user_id'], $isAdmin);
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Order cancelled successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=' . ($isAdmin ? 'admin_orders' : 'order_view&id=' . $oid));
+            exit;
+
+        case 'order_pay':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $oid = (int) ($_POST['id'] ?? 0);
+            $res = $commandeController->payOrder($oid, (int) $_SESSION['user_id']);
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Simulated payment confirmed successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=order_view&id=' . $oid);
+            exit;
+
+        case 'order_edit':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $isAdmin = AuthController::hasRole('admin');
+            $oid = (int) ($_POST['id'] ?? 0);
+            $res = $commandeController->updateContact($oid, (int) $_SESSION['user_id'], $isAdmin, $_POST);
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Order updated successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=' . ($isAdmin ? 'admin_order_view' : 'order_view') . '&id=' . $oid);
+            exit;
+
+        case 'order_delete':
+            AuthController::requireAuth();
+            requirePostWithCsrf($authController);
+            $isAdmin = AuthController::hasRole('admin');
+            $res = $commandeController->deleteOrder((int) ($_POST['id'] ?? 0), (int) $_SESSION['user_id'], $isAdmin);
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Order deleted successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=' . ($isAdmin ? 'admin_orders' : 'orders'));
+            exit;
+
+        case 'admin_orders':
+            AuthController::requireRole('admin');
+            $activePage = 'orders';
+            $q = trim((string) ($_GET['q'] ?? ''));
+            $statutFiltre = (string) ($_GET['statut'] ?? '');
+            $list = $commandeController->adminList($q, $statutFiltre, (int) ($_GET['page'] ?? 1));
+            $stats = $commandeController->stats();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            $csrfToken = $authController->getCsrfToken();
+            $flash = popFlash();
+            require __DIR__ . '/views/back/commandes.php';
+            break;
+
+        case 'admin_order_view':
+            AuthController::requireRole('admin');
+            $order = $commandeController->getOrderFor((int) ($_GET['id'] ?? 0), (int) $_SESSION['user_id'], true);
+            if (!$order) {
+                setFlash('error', 'Commande introuvable.');
+                header('Location: index.php?action=admin_orders');
+                exit;
+            }
+            $backUrl = 'index.php?action=admin_orders';
+            $backLabel = 'Toutes les commandes';
+            $csrfToken = $authController->getCsrfToken();
+            $flash = popFlash();
+            $user = $authController->findById((int) $_SESSION['user_id']);
+            require __DIR__ . '/views/front/commande_detail.php';
+            $activePage = 'orders';
+            if (($_SESSION['role'] ?? '') === 'admin') {
+                require __DIR__ . '/views/layout_admin.php';
+            } else {
+                require __DIR__ . '/views/layout_user.php';
+            }
+            break;
+
+        case 'admin_order_status':
+            AuthController::requireRole('admin');
+            requirePostWithCsrf($authController);
+            $res = $commandeController->changeStatus((int) ($_POST['id'] ?? 0), (string) ($_POST['statut'] ?? ''));
+            setFlash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Status updated successfully.' : ($res['errors'][0] ?? 'An error occurred.'));
+            header('Location: index.php?action=admin_orders');
             exit;
         default:
     http_response_code(404);
@@ -1554,4 +1767,6 @@ $allUsers = array_filter($allUsers, function ($u) use ($search, $roleFilter, $st
     require __DIR__ . '/views/layout.php';
     break;
 }
+
+
 
